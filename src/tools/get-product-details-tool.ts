@@ -19,7 +19,7 @@ export function registerGetProductDetails(server: McpServer, guard: Guard): void
     const asin = parseAsin(asked.asin)
     const link = productLink(site.marketplace.origin, asin)
     const html = await site.browser.read(productLink(site.origin, asin), TITLE_READY)
-    return jsonResult({ ...logged(extractProduct(html, asin, site.marketplace.currency)), link })
+    return jsonResult({ ...logged(extractProduct(html, asin, { currency: site.marketplace.currency, today: new Date() })), link })
   })
   server.registerTool('get-product-details', { title: 'Product details', description, annotations: READS_AMAZON, inputSchema: { asin: asinArgument } }, run)
 }

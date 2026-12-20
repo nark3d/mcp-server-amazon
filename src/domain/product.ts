@@ -3,6 +3,11 @@ import type { Price } from './money.js'
 
 export type Availability = 'available' | 'unavailable'
 
+export interface DeliveryEstimate {
+  readonly text: string
+  readonly latestArrival: string
+}
+
 export interface Product {
   readonly asin: Asin
   readonly title: string
@@ -10,6 +15,6 @@ export interface Product {
   readonly availability: Availability
   readonly rating: number | null
   readonly reviewCount: number | null
-  readonly delivery: string | null
-  readonly fastestDelivery: string | null
+  readonly delivery: DeliveryEstimate | null
+  readonly fastestDelivery: DeliveryEstimate | null
 }

@@ -84,6 +84,8 @@ user to do something.
 
 ### Changed
 
+- A delivery estimate in `get-product-details` is the text and a `latestArrival` date. A delivery line with no date in it is left out.
+  Why: "24 - 27 December" has to be compared with a deadline, and "FREE delivery for Prime members" says nothing about when.
 - The MCP SDK is upgraded from 1.13.0 to 1.32.3 and the server reports the version in `package.json`.
   Why: the SDK was nineteen releases behind and the server always said it was 1.0.0.
 - The tools read pages with the new extractors. The original `cart.ts`, `orders.ts` and `products.ts` are deleted.
