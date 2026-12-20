@@ -14,8 +14,8 @@ export const ADDED_MARKERS =
 export const ACTIVE_BASKET_SCOPES = ['#sc-active-cart', '[data-name="Active Items"]'] as const
 
 export const DELETE_BUTTONS = [
-  'input[data-action="delete"]',
   'span[data-action="delete-active"] input',
+  'input[data-action="delete"]',
   'span[data-action="delete"] input',
   '[data-feature-id="item-delete-button"] input',
   '.sc-action-delete input',

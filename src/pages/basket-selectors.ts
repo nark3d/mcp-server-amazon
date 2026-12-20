@@ -36,8 +36,8 @@ export const basketItemQuantity: ValueField = {
 export const basketSubtotal: ValueField = {
   name: 'subtotal',
   sources: [
-    text('#sc-subtotal-amount-activecart .sc-price'),
     text('.sc-subtotal .sc-price'),
+    text('#sc-subtotal-amount-activecart .sc-price'),
     text('[data-name="Subtotals"] .sc-price'),
   ],
 }
