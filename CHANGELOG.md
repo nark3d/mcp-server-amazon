@@ -36,6 +36,8 @@ user to do something.
 
 - `add-to-cart` takes a `quantity` from 1 to 10 and the reply gives the quantity the basket holds afterwards.
   Why: there was no way to add more than one, and no way to know how many went in.
+- `diagnostics.savePages` saves each page a tool reads into a `diagnostics` folder beside the config file. It is off by default.
+  Why: the setting existed and did nothing, and a page saved for debugging must never land in the repository folder.
 - Pages are opened with a fixed gap between them and a cap per hour, set under `pacing` in the config file.
   Why: the server opened pages as fast as it was asked to.
   See [decision record 5](docs/adr/0005-pages-are-paced-and-basket-changes-are-checked.md).

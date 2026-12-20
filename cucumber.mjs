@@ -3,6 +3,7 @@ const implementedFeatures = [
   'features/session.feature',
   'features/basket.feature',
   'features/search-and-details.feature',
+  'features/orders.feature',
 ]
 
 export default {
