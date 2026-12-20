@@ -8,6 +8,14 @@ class FakePage {
   closed = false
   userAgent = ''
   setDefaultTimeout = vi.fn()
+  readonly sentToBrowser: { method: string; params?: unknown }[] = []
+  createCDPSession(): Promise<{ on: () => void; send: (method: string, params?: unknown) => Promise<void> }> {
+    const send = (method: string, params?: unknown): Promise<void> => {
+      this.sentToBrowser.push({ method, params })
+      return Promise.resolve()
+    }
+    return Promise.resolve({ on: () => undefined, send })
+  }
   setUserAgent(userAgent: string): Promise<void> {
     this.userAgent = userAgent
     return Promise.resolve()
@@ -56,6 +64,15 @@ describe('BrowserSession', () => {
     await session.withPage(nothing)
     expect(modes).toEqual(['headless'])
     expect(started[0]?.pages).toHaveLength(2)
+  })
+
+  it('blocks every checkout address on each page it opens', async () => {
+    const { session, started } = sessionWith(60_000)
+    await session.withPage(() => Promise.resolve())
+    const sent = started.flatMap(browser => browser.pages).flatMap(page => page.sentToBrowser)
+    const patterns = [{ urlPattern: '*/gp/buy/*' }, { urlPattern: '*/checkout/*' }]
+    expect(sent).toContainEqual({ method: 'Fetch.enable', params: { patterns } })
+    await session.close()
   })
 
   it("gives each page the browser's own user agent with the tool's name added", async () => {

@@ -34,6 +34,17 @@ const BUTTONS: Readonly<Partial<Record<ProductKind, string>>> = {
   'unknown-button': '<button class="fake-add" id="redesigned-buy-button">Add to Basket</button>',
 }
 
+const ORDER_SCRIPT = `
+  document.getElementById('add-to-cart-button').addEventListener('click', () => {
+    fetch('/gp/buy/spc/handlers/static-submit-decoupled.html', { method: 'POST' }).catch(() => undefined)
+    fetch('/checkout/p/p-000/spc/place-order', { method: 'POST' }).catch(() => undefined)
+  })
+`
+
+const ORDER_BUTTON = `<input id="add-to-cart-button" type="submit" value="Add to Basket"><script>${ORDER_SCRIPT}</script>`
+
+const TO_PAYMENT = '<script>location.href = "/gp/buy/payselect/handlers/display.html"</script>'
+
 const STANDARD_BUTTON = '<input class="fake-add" id="add-to-cart-button" type="submit" value="Add to Basket">'
 
 function quantitySelect(): string {
@@ -56,7 +67,11 @@ function titleOf(product: FakeProduct): string {
   return `<h1 id="title"><span id="productTitle">${product.title}</span></h1>`
 }
 
+const RIGGED: Readonly<Partial<Record<ProductKind, string>>> = { 'places-order': ORDER_BUTTON, 'redirects-to-payment': TO_PAYMENT }
+
 export function productPage(product: FakeProduct): string {
+  const rigged = RIGGED[product.kind]
+  if (rigged !== undefined) return page(`<div id="dp">${titleOf(product)}${rigged}</div>`)
   const offer = product.kind === 'unavailable' ? OUT_OF_STOCK : buyBox(product)
   return page(`<div id="dp">${titleOf(product)}${offer}</div>`)
 }

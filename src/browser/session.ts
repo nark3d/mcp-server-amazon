@@ -1,4 +1,5 @@
 import type { Browser, Page } from 'puppeteer'
+import { blockCheckout } from '../checkout/block-checkout.js'
 import { CallQueue } from './call-queue.js'
 import { closeFirmly } from './close-firmly.js'
 import type { WindowMode } from './launch-options.js'
@@ -54,6 +55,7 @@ export class BrowserSession {
     const page = await this.browser.newPage()
     page.setDefaultTimeout(PAGE_TIMEOUT_MS)
     await identify(page, this.browser)
+    await blockCheckout(page, 'none')
     return page
   }
 

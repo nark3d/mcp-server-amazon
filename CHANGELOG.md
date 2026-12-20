@@ -12,6 +12,9 @@ user to do something.
 
 ### Security
 
+- The server's browser refuses every checkout address. A request to one is failed before it leaves, whether it comes from a click, a script or a redirect.
+  Why: "never click Place your order" has to hold when a selector is wrong or a page redirects by itself.
+  See [decision record 6](docs/adr/0006-the-server-may-set-gift-options-and-never-pays.md).
 - `perform-purchase` is deleted. It bought nothing and always answered "Purchase confirmed!".
   Why: an assistant would tell its user an order had been placed when it hadn't.
   See [decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md).
