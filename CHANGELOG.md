@@ -122,6 +122,8 @@ user to do something.
 
 ### Fixed
 
+- The basket subtotal and the delete button are looked for first where amazon.co.uk has them.
+  Why: the live run on 2026-12-20 found both only on their second selector, which filled the log with fallback notes.
 - The basket extractor recognises an empty basket by its structure and by both wordings, "Cart" and "Basket".
   Why: the original check looked for the US wording only, so an empty basket on amazon.co.uk was misread.
 - The basket extractor returns every row. A price that cannot be read is marked `unknown`.
