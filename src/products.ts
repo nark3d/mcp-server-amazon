@@ -1,13 +1,10 @@
 import * as cheerio from 'cheerio'
 import fs from 'fs'
 import { USE_MOCKS } from './config.js'
-import { createBrowserAndPage, throwIfNotLoggedIn } from './utils.js'
+import { withPage } from './browser/shared-session.js'
+import { visit } from './browser/visit.js'
 
 const __dirname = new URL('.', import.meta.url).pathname
-
-// ##################################
-// Product Details
-// ##################################
 
 interface ProductDetails {
   data: {
@@ -44,27 +41,17 @@ export async function getProductDetails(asin: string, origin: string): Promise<P
     const url = `${origin}/-/en/gp/product/${asin}`
     console.error(`[INFO][get-product-details] Fetching product details from ${url}`)
 
-    const { browser, page } = await createBrowserAndPage()
+    html = await withPage(async page => {
+      await visit(page, url)
 
-    try {
-      // Navigate to the product page
-      await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 })
-
-      // Handle login if needed
-      await throwIfNotLoggedIn(page)
-
-      // Wait for the product page to load
       try {
         await page.waitForSelector('#productTitle', { timeout: 10000 })
       } catch (e) {
         throw new Error('[INFO][get-product-details] Could not find product title. The product may not exist or be accessible.')
       }
 
-      // Get the HTML content after JavaScript execution
-      html = await page.content()
-    } finally {
-      await browser.close()
-    }
+      return await page.content()
+    })
   }
 
   const $ = cheerio.load(html)
@@ -72,24 +59,19 @@ export async function getProductDetails(asin: string, origin: string): Promise<P
 }
 
 async function extractProductDetailsPageData($: cheerio.CheerioAPI, asin: string): Promise<ProductDetails> {
-  // Extract product title
   const title = $('span#productTitle').text().trim()
 
-  // Extract price information
   let price = ''
   let canUseSubscribeAndSave: ProductDetails['data']['canUseSubscribeAndSave'] = false
 
-  // Check if it's a subscribe and save product
   const subscriptionPrice = $('#subscriptionPrice .a-price .a-offscreen').prop('innerText')?.trim()
   if (subscriptionPrice) {
     price = subscriptionPrice
     canUseSubscribeAndSave = true
   } else {
-    // Use regular price
     price = $('.priceToPay').text().trim()
   }
 
-  // Extract description sections
   const description: ProductDetails['data']['description'] = {}
 
   const overview = $('#productOverview_feature_div').prop('innerText')?.trim()
@@ -104,7 +86,6 @@ async function extractProductDetailsPageData($: cheerio.CheerioAPI, asin: string
   const brandSnapshot = $('#brandSnapshot_feature_div').prop('innerText')?.trim()
   if (brandSnapshot) description.brandSnapshot = brandSnapshot
 
-  // Extract reviews information
   const reviews: ProductDetails['data']['reviews'] = {}
 
   const averageRating = $('#averageCustomerReviews span.a-size-small.a-color-base').text().trim()
@@ -118,9 +99,7 @@ async function extractProductDetailsPageData($: cheerio.CheerioAPI, asin: string
       .replace(/,/g, '')
       .trim()
 
-  // Extract main product image
   const mainImageUrl = $('#main-image-container img.a-dynamic-image').attr('src')
-  // Download the image and convert to base64
   let mainImageBase64: ProductDetails['mainImageBase64'] = undefined
   if (mainImageUrl) {
     if (USE_MOCKS) {
@@ -128,9 +107,6 @@ async function extractProductDetailsPageData($: cheerio.CheerioAPI, asin: string
       const mockPath = `${__dirname}/../mocks/getProductDetails_image_base64.txt`
       mainImageBase64 = fs.readFileSync(mockPath, 'utf-8')
     } else {
-      // FIXME: This is not supported yet by Claude Desktop client!! Uncomment when they implement it
-      // console.error(`[INFO][get-product-details] Downloading main image from ${mainImageUrl}`)
-      // mainImageBase64 = await downloadImageAsBase64(mainImageUrl)
     }
   }
 
@@ -151,10 +127,6 @@ async function extractProductDetailsPageData($: cheerio.CheerioAPI, asin: string
     mainImageBase64,
   }
 }
-
-// ##################################
-// Product Search
-// ##################################
 
 interface ProductSearchResult {
   asin: string
@@ -193,16 +165,9 @@ export async function searchProducts(searchTerm: string, origin: string): Promis
     const url = `${origin}/s?k=${encodeURIComponent(searchTerm)}`
     console.error(`[INFO][search-products] Searching for products with term "${searchTerm}" from ${url}`)
 
-    const { browser, page } = await createBrowserAndPage()
+    html = await withPage(async page => {
+      await visit(page, url)
 
-    try {
-      // Navigate to the search page
-      await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 })
-
-      // Handle login if needed
-      await throwIfNotLoggedIn(page)
-
-      // Wait for search results to load
       try {
         await page.waitForSelector('.s-search-results', { timeout: 10000 })
       } catch (e) {
@@ -211,11 +176,8 @@ export async function searchProducts(searchTerm: string, origin: string): Promis
         )
       }
 
-      // Get the HTML content after JavaScript execution
-      html = await page.content()
-    } finally {
-      await browser.close()
-    }
+      return await page.content()
+    })
   }
 
   const $ = cheerio.load(html)
@@ -225,7 +187,6 @@ export async function searchProducts(searchTerm: string, origin: string): Promis
 function extractSearchResultsPageData($: cheerio.CheerioAPI, searchTerm: string, origin: string): ProductSearchResult[] {
   const searchResults: ProductSearchResult[] = []
 
-  // Find the search results using the actual Amazon structure
   const $productItems = $('[role="listitem"]')
 
   if ($productItems.length === 0) {
@@ -233,7 +194,6 @@ function extractSearchResultsPageData($: cheerio.CheerioAPI, searchTerm: string,
     return []
   }
 
-  // Limit to first 20 items
   const limitedItems = $productItems.slice(0, 20)
 
   console.error(`[INFO][search-products] Found ${$productItems.length} products, processing first ${limitedItems.length}`)
@@ -257,25 +217,20 @@ function extractSearchResultsPageData($: cheerio.CheerioAPI, searchTerm: string,
 }
 
 function extractSearchResultSingleProductData($: cheerio.CheerioAPI, $item: cheerio.Cheerio<any>, origin: string): ProductSearchResult | null {
-  // Extract ASIN
   const asin = $item.attr('data-asin')
   if (!asin) {
     return null
   }
 
-  // Extract title and check if sponsored
   const titleElement = $item.find('h2[aria-label]')
   const fullTitle = titleElement.attr('aria-label') || ''
   const isSponsored = fullTitle.startsWith('Sponsored Ad – ')
   const title = isSponsored ? fullTitle.replace('Sponsored Ad – ', '') : fullTitle
 
-  // Extract brand
   const brand = $item.find('h2.a-size-mini span.a-size-base-plus.a-color-base').text().trim() || undefined
 
-  // Extract price information
   const price = $item.find('span.a-price[data-a-size="xl"] > span.a-offscreen').text().trim() || undefined
 
-  // Extract price per unit (more complex selector)
   let pricePerUnit: string | undefined
   const pricePerUnitElement = $item.find('span.a-price[data-a-size="b"][data-a-color="secondary"] > span.a-offscreen')
   if (pricePerUnitElement.length > 0) {
@@ -283,7 +238,6 @@ function extractSearchResultSingleProductData($: cheerio.CheerioAPI, $item: chee
     pricePerUnit = parentText || undefined
   }
 
-  // Extract reviews
   const reviews: ProductSearchResult['reviews'] = {}
 
   const ratingElement = $item.find('i.a-icon-star-mini span.a-icon-alt')
@@ -298,16 +252,12 @@ function extractSearchResultSingleProductData($: cheerio.CheerioAPI, $item: chee
     reviews.reviewCount = reviewCount
   }
 
-  // Extract image URL
   const imageUrl = $item.find('img.s-image').attr('src') || undefined
 
-  // Check Prime eligibility
   const isPrimeEligible = $item.find('i.a-icon-prime').length > 0
 
-  // Extract delivery information
   const deliveryInfo = $item.find('div.udm-primary-delivery-message').text().trim() || undefined
 
-  // Extract product URL
   const productUrl = `${origin}/-/en/gp/product/${asin}`
 
   return {
