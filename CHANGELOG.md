@@ -151,6 +151,8 @@ user to do something.
   Why: the page can refuse a message for reasons of its own, and the tool pressed save regardless.
 - A `not-verified` reply from `set-gift-options` says what the page held afterwards and which checkout addresses were refused.
   Why: the first live failure gave nothing to go on.
+- `set-gift-options` checks its save by entering checkout afresh, not by reopening the checkout it saved into.
+  Why: the checkout it saved into held the message and the tool said "saved", while a checkout started from the basket still showed Amazon's default message.
 - The gift tools enter checkout by its entry address. They no longer press "Proceed to checkout".
   Why: on amazon.co.uk that button leads to an upsell page first. It was not an allowed address, so the gate refused it and the tools stopped.
 - A `checkout-stop` error names the address that was refused.

@@ -50,6 +50,10 @@ Given('Amazon does not keep gift options', function (this: AmazonWorld) {
   this.fakeAmazon.shop.keepsGiftOptions = false
 })
 
+Given('Amazon forgets gift messages when checkout is entered again', function (this: AmazonWorld) {
+  this.fakeAmazon.shop.forgetsGiftMessagesOnEntry = true
+})
+
 Given('{string} has the gift message {string} and gift wrap', function (this: AmazonWorld, asin: string, message: string) {
   this.fakeAmazon.shop.saveGiftOptions([{ asin, isGift: true, message, wrap: true }])
 })

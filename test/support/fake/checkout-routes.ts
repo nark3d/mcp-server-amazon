@@ -1,4 +1,5 @@
 import { giftOptionsPage, orderReviewPage } from './checkout-page.js'
+import { forgetOnEntry } from './gift-state.js'
 import { done, parameter, send, type Handler, type Routes } from './http.js'
 import type { CheckoutLanding, SavedGiftOptions, Shop } from './shop.js'
 
@@ -12,6 +13,7 @@ const LANDINGS: Readonly<Record<CheckoutLanding, string>> = {
 
 function enterCheckout(shop: Shop): Handler {
   return ({ response }) => {
+    forgetOnEntry(shop)
     response.writeHead(302, { location: LANDINGS[shop.checkoutLanding] }).end()
   }
 }

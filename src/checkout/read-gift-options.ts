@@ -13,8 +13,3 @@ export async function giftOptionsShown(tab: Tab, site: Site): Promise<GiftOption
   await tab.settle(GIFT_ITEMS_READY)
   return logged(extractGiftOptions(await tab.page.content(), site.marketplace.currency))
 }
-
-export async function reopenedGiftOptions(tab: Tab, site: Site, url: string): Promise<GiftOptions[]> {
-  await tab.open(url)
-  return giftOptionsShown(tab, site)
-}
