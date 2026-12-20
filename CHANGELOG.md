@@ -43,6 +43,9 @@ user to do something.
 
 ### Added
 
+- `set-gift-options` sets the gift message and gift wrap for one basket item, saves them and stops. `get-gift-options` reads back what Amazon holds for every item. Both are there only when `basket.allowGiftOptions` is `true`.
+  Why: Amazon only offers a gift message and wrap inside checkout, so a basket of presents could not be finished without them.
+  See [decision record 6](docs/adr/0006-the-server-may-set-gift-options-and-never-pays.md).
 - `mark-as-gift` ticks or unticks "This will be a gift" for one basket item. It is there only when `basket.allowGiftOptions` is `true`.
   Why: a basket of presents had to be marked by hand, one tick at a time.
   The tick is checked by reading the basket before and after, and the reply says where to see it.
@@ -93,6 +96,8 @@ user to do something.
 
 ### Changed
 
+- The checkout block works from a list of allowed addresses. The gift tools open three of them while they run. Everything else in checkout is refused, including addresses nobody has seen before.
+  Why: a list of what to block lets a new payment address through. A list of what to allow does not.
 - A delivery estimate in `get-product-details` is the text and a `latestArrival` date. A delivery line with no date in it is left out.
   Why: "24 - 27 December" has to be compared with a deadline, and "FREE delivery for Prime members" says nothing about when.
 - The MCP SDK is upgraded from 1.13.0 to 1.32.3 and the server reports the version in `package.json`.

@@ -11,6 +11,9 @@ export type ToolErrorCode =
   | 'page-changed'
   | 'no-gift-option'
   | 'checkout-stop'
+  | 'gift-item-not-found'
+  | 'invalid-gift-message'
+  | 'gift-message-refused'
 
 export class ToolError extends Error {
   constructor(

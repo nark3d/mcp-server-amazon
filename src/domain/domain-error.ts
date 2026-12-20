@@ -1,4 +1,4 @@
-export type DomainErrorCode = 'invalid-asin' | 'invalid-quantity' | 'page-changed'
+export type DomainErrorCode = 'invalid-asin' | 'invalid-quantity' | 'invalid-gift-message' | 'page-changed'
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode
