@@ -1,0 +1,61 @@
+Feature: The Amazon session lives in a browser profile the user signs in to
+  No password or cookie file ever passes through the server.
+
+  Scenario: Login opens a visible window and waits for the user
+    Given the profile has never been signed in
+    When the user runs the login command
+    Then a visible browser window opens on the sign-in page of the configured marketplace
+    And the command types nothing into the page
+    And the command finishes once the page shows a signed-in account
+
+  Scenario: Login reads no credentials
+    Given the environment has AMAZON_EMAIL and AMAZON_PASSWORD set
+    When the user runs the login command
+    Then the command does not read either variable
+
+  Scenario: The server reuses the signed-in profile
+    Given the profile is signed in
+    When a client calls "get-cart-content"
+    Then the basket is returned without a sign-in page being shown
+
+  Scenario: Nothing session-related is written into the repository
+    Given the profile is signed in
+    When a client calls "get-cart-content"
+    Then no file is created or changed inside the repository folder
+
+  Scenario: Expired session
+    Given the profile's session has expired
+    When a client calls "get-cart-content"
+    Then the call fails with error code "signed-out"
+    And the message tells the user to run the login command
+    And the server types nothing into the sign-in page
+
+  Scenario: Search works without a session
+    Given the profile has never been signed in
+    When a client calls "search-products" with search term "kettle"
+    Then products are returned
+
+  Scenario: One browser serves many calls
+    Given the profile is signed in
+    When a client calls "search-products" three times in a row
+    Then exactly one browser process was started
+
+  Scenario: Calls do not overlap
+    Given the profile is signed in
+    When a client calls "add-to-cart" and "get-cart-content" at the same moment
+    Then the second call starts only after the first has finished
+
+  Scenario: The browser closes when idle
+    Given the server has been idle for longer than the idle timeout
+    Then no browser process is running
+    And the next call starts one again
+
+  Scenario: Login while the server holds the profile
+    Given the server has a browser open on the profile
+    When the user runs the login command
+    Then the command fails with a message to close the Claude app or wait for the idle timeout
+
+  Scenario: The browser runs as itself
+    When the server starts a browser
+    Then it is not started with "--no-sandbox" or "--disable-web-security"
+    And its user agent is the installed browser's own
