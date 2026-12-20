@@ -1,8 +1,11 @@
+import { homedir } from 'node:os'
 import { AmazonBrowser } from '../browser/amazon-browser.js'
 import { pacingLimits, retryPauses } from '../browser/manners.js'
 import type { BrowserSession } from '../browser/session.js'
 import { amazonOrigin } from '../config/amazon-origin.js'
+import { configPath } from '../config/config-path.js'
 import type { Config, ConfigResult } from '../config/config-schema.js'
+import { diagnosticsDir, pageKeeper } from '../diagnostics/page-keeper.js'
 import { marketplaceFor, type Marketplace } from '../domain/marketplace.js'
 import { Pacer } from '../pacing/pacer.js'
 
@@ -19,7 +22,8 @@ export type SiteResult = { ok: true; site: Site } | { ok: false; problem: string
 
 function browserFor(config: Config, environment: Environment, session: BrowserSession): AmazonBrowser {
   const pacer = new Pacer(pacingLimits(config.pacing, environment))
-  return new AmazonBrowser(session, { pacer, retryPauses: retryPauses(environment) })
+  const keepPage = pageKeeper(config.diagnostics.savePages, diagnosticsDir(configPath(environment, homedir())))
+  return new AmazonBrowser(session, { pacer, retryPauses: retryPauses(environment), keepPage })
 }
 
 export function siteFor(configResult: ConfigResult, environment: Environment, session: BrowserSession): SiteResult {

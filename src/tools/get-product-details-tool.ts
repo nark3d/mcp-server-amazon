@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { asinSchema, type Asin } from '../domain/asin.js'
+import { asinArgument, parseAsin } from '../domain/asin.js'
 import { productLink } from '../domain/search-result.js'
 import { logged } from '../pages/logged.js'
 import { extractProduct } from '../pages/product-extract.js'
@@ -14,10 +14,11 @@ const description =
   'Always give the product link when a product is mentioned in the response.'
 
 export function registerGetProductDetails(server: McpServer, guard: Guard): void {
-  const run = guard(async ({ asin }: { asin: Asin }, site) => {
+  const run = guard(async (asked: { asin: string }, site) => {
+    const asin = parseAsin(asked.asin)
     const link = productLink(site.origin, asin)
     const html = await site.browser.read(link, TITLE_READY)
     return jsonResult({ ...logged(extractProduct(html, asin, site.marketplace.currency)), link })
   })
-  server.registerTool('get-product-details', { description, inputSchema: { asin: asinSchema } }, run)
+  server.registerTool('get-product-details', { description, inputSchema: { asin: asinArgument } }, run)
 }

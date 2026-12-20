@@ -3,7 +3,7 @@ import { DomainError } from './domain-error.js'
 
 const ASIN = /^[A-Z0-9]{10}$/
 
-const INVALID_ASIN = '[invalid-asin] An ASIN is exactly 10 characters, capital letters and digits only.'
+const INVALID_ASIN = 'An ASIN is exactly 10 characters, capital letters and digits only.'
 
 export type Asin = string & { readonly __brand: 'Asin' }
 
@@ -16,7 +16,10 @@ export function parseAsin(value: unknown): Asin {
   return value
 }
 
-export const asinSchema = z
-  .string({ invalid_type_error: INVALID_ASIN, required_error: INVALID_ASIN })
-  .refine(isAsin, { message: INVALID_ASIN, params: { code: 'invalid-asin' } })
+const NOT_AN_ASIN = ''
+
+export const asinArgument = z
+  .string()
+  .regex(ASIN, INVALID_ASIN)
+  .catch(NOT_AN_ASIN)
   .describe('The ASIN (Amazon Standard Identification Number) of the product: 10 capital letters and digits.')

@@ -109,6 +109,8 @@ user to do something.
   Why: rows with no readable title or price were dropped without a word, so the basket looked smaller than it was.
 - An ASIN is a checked type: exactly ten capital letters and digits. Anything else is refused with `invalid-asin`.
   Why: the only check was the length, and an unchecked ASIN went straight into a CSS selector.
+- An invalid ASIN or quantity is refused by the tool itself, as an MCP error that starts with `[invalid-asin]` or `[invalid-quantity]`, before any page is opened.
+  Why: the refusal was a protocol error with no code, so a client could not tell it from any other bad request.
 - A price is an amount and a currency, such as 24.99 and `GBP`.
   Why: prices were passed on as whatever text the page held, so nothing could add them up or compare them.
 - Every field has a list of selectors in order of preference, and the extractor reports each fallback it used.

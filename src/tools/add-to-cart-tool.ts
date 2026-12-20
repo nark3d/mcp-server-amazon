@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { addItem, type Addition, type Wanted } from '../basket/add-item.js'
-import { asinSchema } from '../domain/asin.js'
-import { quantitySchema } from '../domain/quantity.js'
+import { addItem, type Addition } from '../basket/add-item.js'
+import { asinArgument, parseAsin } from '../domain/asin.js'
+import { parseQuantity, quantityArgument } from '../domain/quantity.js'
 import type { Guard } from './guard.js'
 import { textResult } from './tool-result.js'
 
@@ -9,6 +9,13 @@ const description =
   'Add a product to the Amazon basket by its ASIN. The quantity is how many more to add, from 1 to 10. ' +
   'The reply gives the quantity the basket holds afterwards. ' +
   'Always ask the user to confirm before running this tool.'
+
+const inputSchema = { asin: asinArgument, quantity: quantityArgument }
+
+interface Asked {
+  readonly asin: string
+  readonly quantity: number
+}
 
 function fewerNote({ asked, added }: Addition): string {
   return added < asked ? ` Fewer were added than asked for: ${String(asked)} asked, ${String(added)} added.` : ''
@@ -20,9 +27,10 @@ function describeAddition(addition: Addition): string {
 }
 
 export function registerAddToCart(server: McpServer, guard: Guard): void {
-  const run = guard(async (wanted: Wanted, site) => {
+  const run = guard(async ({ asin, quantity }: Asked, site) => {
+    const wanted = { asin: parseAsin(asin), quantity: parseQuantity(quantity) }
     const addition = await site.browser.use(tab => addItem(tab, site, wanted))
     return textResult(describeAddition(addition))
   })
-  server.registerTool('add-to-cart', { description, inputSchema: { asin: asinSchema, quantity: quantitySchema } }, run)
+  server.registerTool('add-to-cart', { description, inputSchema }, run)
 }
