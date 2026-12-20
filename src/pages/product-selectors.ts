@@ -1,4 +1,4 @@
-import type { ValueField } from './page-reader.js'
+import type { ElementsField, ValueField } from './page-reader.js'
 import { attribute, text } from './selector-match.js'
 
 export const productTitle: ValueField = {
@@ -30,8 +30,8 @@ export const productReviewCount: ValueField = {
   sources: [attribute('#acrCustomerReviewLink span', 'aria-label'), text('#acrCustomerReviewText')],
 }
 
-const PRIMARY_DELIVERY = '#mir-layout-DELIVERY_BLOCK-slot-PRIMARY_DELIVERY_MESSAGE_LARGE'
-const FASTEST_DELIVERY = '#mir-layout-DELIVERY_BLOCK-slot-SECONDARY_DELIVERY_MESSAGE_LARGE'
+const PRIMARY_DELIVERY = '[id^="mir-layout-DELIVERY_BLOCK-slot-PRIMARY_DELIVERY_MESSAGE"]'
+const FASTEST_DELIVERY = '[id^="mir-layout-DELIVERY_BLOCK-slot-SECONDARY_DELIVERY_MESSAGE"]'
 const DELIVERY_TIME = 'data-csa-c-delivery-time'
 
 export const productDelivery: ValueField = {
@@ -49,3 +49,20 @@ export const productFastestDelivery: ValueField = {
 }
 
 export const OUT_OF_STOCK_MARKER = '#outOfStock'
+
+export const productDeliveryNote: ValueField = {
+  name: 'delivery note',
+  sources: [text('#mir-layout-DELIVERY_BLOCK-slot-HOLIDAY_DELIVERY_MESSAGE')],
+}
+
+export const productBrand: ValueField = {
+  name: 'brand',
+  sources: [text('#bylineInfo')],
+}
+
+export const productVariants: ElementsField = {
+  name: 'variants',
+  selectors: ['[id^="inline-twister-expanded-dimension-text-"]'],
+}
+
+export const VARIANT_ID_PREFIX = 'inline-twister-expanded-dimension-text-'

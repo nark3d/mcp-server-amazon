@@ -36,7 +36,7 @@ const noComments = {
 }
 
 export default tseslint.config(
-  { ignores: ['build/', 'node_modules/', '.claude/'] },
+  { ignores: ['build/', 'node_modules/', '.claude/', 'tmp/'] },
   ...tseslint.configs.strictTypeChecked,
   comments.recommended,
   {

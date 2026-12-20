@@ -9,6 +9,7 @@ const lamp = parseAsin('B0TESTAAA2')
 const price = { amount: 24.99, currency: 'GBP' }
 
 const today = new Date('2026-12-20T12:00:00Z')
+const plain = { deliveryNote: null, brand: null, variants: [] }
 
 describe('extractProduct', () => {
   it('skips a delivery line that names no date', () => {
@@ -28,6 +29,7 @@ describe('extractProduct', () => {
       reviewCount: 1234,
       delivery: { text: 'Saturday, 27 December', latestArrival: '2026-12-27' },
       fastestDelivery: { text: 'Tomorrow, 21 December', latestArrival: '2026-12-21' },
+      ...plain,
     })
     expect(fallbacks).toEqual([])
   })
@@ -43,6 +45,7 @@ describe('extractProduct', () => {
       reviewCount: null,
       delivery: null,
       fastestDelivery: null,
+      ...plain,
     })
   })
 

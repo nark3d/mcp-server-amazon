@@ -5,6 +5,7 @@ import { productLink, type SearchResult } from '../domain/search-result.js'
 import { parsePage, type Elements } from './html-scope.js'
 import { pageChanged } from './page-changed.js'
 import { PageReader, type Extracted } from './page-reader.js'
+import { resultExtras } from './search-result-extras.js'
 import {
   NO_RESULTS_WORDING,
   RESULTS_LIST,
@@ -36,21 +37,27 @@ function priceOf(text: string | undefined, marketplace: Marketplace): Price | nu
   return text === undefined ? null : parseMoney(text, marketplace.currency)
 }
 
-function toResults(reader: PageReader, row: Elements, marketplace: Marketplace): SearchResult[] {
+interface Search {
+  readonly marketplace: Marketplace
+  readonly today: Date
+}
+
+function toResults(reader: PageReader, row: Elements, { marketplace, today }: Search): SearchResult[] {
   const label = reader.value(row, searchResultTitle)
   if (label === undefined) return []
   const asin = parseAsin(row.attr('data-asin'))
   const title = label.replace(SPONSORED_TITLE_PREFIX, '')
   const price = priceOf(reader.value(row, searchResultPrice), marketplace)
-  return [{ asin, title, price, isSponsored: isSponsored(row, label), link: productLink(marketplace.origin, asin) }]
+  const link = productLink(marketplace.origin, asin)
+  return [{ asin, title, price, isSponsored: isSponsored(row, label), link, ...resultExtras(reader, row, today) }]
 }
 
-export function extractSearchResults(html: string, marketplace: Marketplace): Extracted<SearchResult[]> {
+export function extractSearchResults(html: string, marketplace: Marketplace, today: Date): Extracted<SearchResult[]> {
   const reader = new PageReader('search')
   const page = parsePage(html)
   const rows = reader.elements(page, searchRows).filter(hasAsin).slice(0, MAX_SEARCH_RESULTS)
   if (rows.length === 0) return reader.done(noResults(page))
-  const results = rows.flatMap(row => toResults(reader, row, marketplace))
+  const results = rows.flatMap(row => toResults(reader, row, { marketplace, today }))
   if (results.length === 0) throw pageChanged('search', searchResultTitle.name)
   return reader.done(results)
 }

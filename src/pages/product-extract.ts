@@ -1,18 +1,22 @@
 import type { Asin } from '../domain/asin.js'
 import { parseMoney, type Currency, type Price } from '../domain/money.js'
-import { latestArrival } from '../domain/delivery-date.js'
-import type { Availability, DeliveryEstimate, Product } from '../domain/product.js'
+import { brandFrom } from '../domain/brand.js'
+import { estimateFrom } from '../domain/delivery-estimate.js'
+import type { Availability, Product } from '../domain/product.js'
 import { parsePage, type Elements } from './html-scope.js'
 import { PageReader, type Extracted } from './page-reader.js'
 import {
   OUT_OF_STOCK_MARKER,
+  productBrand,
   productDelivery,
+  productDeliveryNote,
   productFastestDelivery,
   productPrice,
   productRating,
   productReviewCount,
   productTitle,
 } from './product-selectors.js'
+import { variantsOf } from './product-variants.js'
 import { readDecimal, readWholeNumber } from './read-number.js'
 
 function priceOf(text: string | undefined, currency: Currency | undefined): Price | null {
@@ -29,16 +33,25 @@ export interface ProductOptions {
   readonly today: Date
 }
 
-function estimateFrom(read: string | undefined, today: Date): DeliveryEstimate | null {
-  const text = read ?? ''
-  const latest = latestArrival(text, today)
-  return latest === null ? null : { text, latestArrival: latest }
-}
-
 function deliveryOf(reader: PageReader, page: Elements, today: Date): Pick<Product, 'delivery' | 'fastestDelivery'> {
   return {
     delivery: estimateFrom(reader.value(page, productDelivery), today),
     fastestDelivery: estimateFrom(reader.value(page, productFastestDelivery), today),
+  }
+}
+
+function reviewsOf(reader: PageReader, page: Elements): Pick<Product, 'rating' | 'reviewCount'> {
+  return {
+    rating: readDecimal(reader.value(page, productRating)),
+    reviewCount: readWholeNumber(reader.value(page, productReviewCount)),
+  }
+}
+
+function aboutTheItem(reader: PageReader, page: Elements): Pick<Product, 'deliveryNote' | 'brand' | 'variants'> {
+  return {
+    deliveryNote: reader.value(page, productDeliveryNote) ?? null,
+    brand: brandFrom(reader.value(page, productBrand)),
+    variants: variantsOf(reader, page),
   }
 }
 
@@ -52,8 +65,8 @@ export function extractProduct(html: string, asin: Asin, { currency, today }: Pr
     title,
     price,
     availability: availabilityOf(page, price),
-    rating: readDecimal(reader.value(page, productRating)),
-    reviewCount: readWholeNumber(reader.value(page, productReviewCount)),
+    ...reviewsOf(reader, page),
     ...deliveryOf(reader, page, today),
+    ...aboutTheItem(reader, page),
   })
 }

@@ -14,7 +14,7 @@ export function basketUrl(origin: string): string {
 
 export async function readBasket(tab: Tab, site: Site): Promise<Basket> {
   const html = await tab.read(basketUrl(site.origin), BASKET_READY)
-  return logged(extractBasket(html, site.marketplace.currency))
+  return logged(extractBasket(html, { currency: site.marketplace.currency, today: new Date() }))
 }
 
 export function quantityOf(basket: Basket, asin: Asin): number {
