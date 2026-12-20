@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict'
 import { Then, When, type DataTable } from '@cucumber/cucumber'
 import { eventually } from '../support/eventually.js'
+import { errorText, textOf } from '../support/reply.js'
 import type { AmazonWorld } from '../support/world.js'
-
-export function errorText(world: AmazonWorld): string {
-  const { outcome } = world
-  assert.ok(outcome?.kind === 'result', 'the call was expected to return a tool result')
-  assert.equal(outcome.result.isError, true, 'the tool result should be flagged as an error')
-  return outcome.result.content.map(part => (part.type === 'text' ? part.text : '')).join('')
-}
 
 When("a client lists the server's tools", async function (this: AmazonWorld) {
   await this.listTools()
@@ -16,6 +10,14 @@ When("a client lists the server's tools", async function (this: AmazonWorld) {
 
 When('a client calls {string}', async function (this: AmazonWorld, tool: string) {
   await this.callTool(tool, {})
+})
+
+When(/^a client calls "([^"]+)" with ASIN "(.*)"$/, async function (this: AmazonWorld, tool: string, asin: string) {
+  await this.callTool(tool, { asin })
+})
+
+When('a client calls "add-to-cart" with ASIN {string} and quantity {float}', async function (this: AmazonWorld, asin: string, quantity: number) {
+  await this.callTool('add-to-cart', { asin, quantity })
 })
 
 When('a client calls {string} with search term {string}', async function (this: AmazonWorld, tool: string, term: string) {
@@ -59,4 +61,8 @@ Then('the call fails with error code {string}', function (this: AmazonWorld, cod
 
 Then('no request is made to Amazon', function (this: AmazonWorld) {
   assert.equal(this.fakeAmazon.requestCount, 0)
+})
+
+Then('the call is not an error', function (this: AmazonWorld) {
+  textOf(this.outcome)
 })

@@ -10,6 +10,7 @@ import { isRunning, startedBrowsers } from './browser-log.js'
 import { eventually } from './eventually.js'
 import { FakeAmazon } from './fake-amazon.js'
 import { LoginRun } from './login-run.js'
+import type { SpacedCheckout } from './spaced-checkout.js'
 
 export type CallOutcome = { kind: 'result'; result: CallToolResult } | { kind: 'rejected'; message: string }
 
@@ -28,6 +29,9 @@ export class AmazonWorld extends World {
   outcomes: CallOutcome[] = []
   login: LoginRun | undefined
   repoBefore: string[] = []
+  basketBefore = ''
+  checkout: SpacedCheckout | undefined
+  serverArguments = ['--import', 'tsx', 'src/index.ts']
   private client: Promise<Client> | undefined
 
   writeConfig(config: object): void {
@@ -53,6 +57,7 @@ export class AmazonWorld extends World {
   }
 
   async callTool(name: string, args: Record<string, unknown>): Promise<void> {
+    this.basketBefore = this.fakeAmazon.shop.snapshot()
     this.outcome = await this.call(name, args)
   }
 
@@ -65,6 +70,7 @@ export class AmazonWorld extends World {
     const browsersGone = await eventually(() => !startedBrowsers(this.serverLog).some(({ pid }) => isRunning(pid)))
     await this.fakeAmazon.stop()
     rmSync(dirname(this.configFile), { recursive: true, force: true, maxRetries: 20, retryDelay: 200 })
+    this.checkout?.remove()
     if (!browsersGone) throw new Error('The server left a browser running after its client went away.')
   }
 
@@ -86,7 +92,7 @@ export class AmazonWorld extends World {
   private async startServer(): Promise<Client> {
     const transport = new StdioClientTransport({
       command: process.execPath,
-      args: ['--import', 'tsx', 'src/index.ts'],
+      args: this.serverArguments,
       env: { ...getDefaultEnvironment(), ...(await this.serverEnvironment()) },
       stderr: 'pipe',
     })

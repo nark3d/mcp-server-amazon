@@ -21,6 +21,10 @@ Given('a config file with domain {string} and no other settings', function (this
   this.writeConfig({ domain })
 })
 
+Given('a config file with domain {string}', function (this: AmazonWorld, domain: string) {
+  this.writeConfig({ domain })
+})
+
 Given('a config file with ordering disabled', function (this: AmazonWorld) {
   this.writeConfig({ ...DOMAIN, ordering: { enabled: false } })
 })
