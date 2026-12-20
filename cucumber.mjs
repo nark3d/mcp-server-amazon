@@ -11,5 +11,5 @@ export default {
   paths: implementedFeatures,
   import: ['test/**/*.ts'],
   failFast: true,
-  strict: false,
+  strict: true,
 }

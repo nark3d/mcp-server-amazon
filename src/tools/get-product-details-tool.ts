@@ -4,6 +4,7 @@ import { productLink } from '../domain/search-result.js'
 import { logged } from '../pages/logged.js'
 import { extractProduct } from '../pages/product-extract.js'
 import { productTitle } from '../pages/product-selectors.js'
+import { READS_AMAZON } from './annotations.js'
 import type { Guard } from './guard.js'
 import { jsonResult } from './tool-result.js'
 
@@ -16,9 +17,9 @@ const description =
 export function registerGetProductDetails(server: McpServer, guard: Guard): void {
   const run = guard(async (asked: { asin: string }, site) => {
     const asin = parseAsin(asked.asin)
-    const link = productLink(site.origin, asin)
-    const html = await site.browser.read(link, TITLE_READY)
+    const link = productLink(site.marketplace.origin, asin)
+    const html = await site.browser.read(productLink(site.origin, asin), TITLE_READY)
     return jsonResult({ ...logged(extractProduct(html, asin, site.marketplace.currency)), link })
   })
-  server.registerTool('get-product-details', { description, inputSchema: { asin: asinArgument } }, run)
+  server.registerTool('get-product-details', { title: 'Product details', description, annotations: READS_AMAZON, inputSchema: { asin: asinArgument } }, run)
 }

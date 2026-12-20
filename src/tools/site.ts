@@ -30,6 +30,6 @@ export function siteFor(configResult: ConfigResult, environment: Environment, se
   if (!configResult.ok) return configResult
   const { config } = configResult
   const origin = amazonOrigin(config.domain, environment)
-  const marketplace = marketplaceFor(config.domain, origin)
+  const marketplace = marketplaceFor(config.domain, amazonOrigin(config.domain, {}))
   return { ok: true, site: { config, origin, marketplace, browser: browserFor(config, environment, session) } }
 }

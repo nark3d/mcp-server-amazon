@@ -1,86 +1,47 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for an AI agent working in this repository.
 
-## Overview
+## What this is
 
-This is an Amazon MCP (Model Context Protocol) Server that enables AI assistants to interact with Amazon services through web scraping. The server uses Puppeteer for browser automation and exposes Amazon functionality through MCP tools.
+An MCP server over stdio that lets an assistant search Amazon and change the signed-in account holder's basket by
+driving a real browser with Puppeteer. It never checks out. It is a fork of rigwild/mcp-server-amazon.
 
-## Development Commands
+## Commands
 
-```bash
-# Install dependencies (use -D flag for Puppeteer)
-npm install -D
-
-# Build TypeScript to JavaScript
-npm run build
-
-# Clean mock HTML files
-npm run clean
+```sh
+pnpm install
+pnpm lint            # ESLint, every rule an error
+pnpm typecheck       # tsc --noEmit
+pnpm test            # Vitest unit tests, *.spec.ts beside the code
+pnpm test:features   # cucumber, features/*.feature against a local stand-in for Amazon
+pnpm build           # tsc to build/
+pnpm run login       # visible window for the account holder to sign in
+pnpm smoke           # touches real Amazon. Only the account holder runs it
 ```
 
-## Architecture
+## Layout
 
-### Core Components
+- `src/config`: the config file, its zod schema and where it lives
+- `src/domain`: checked types (ASIN, money, quantity) and the shapes the tools return
+- `src/pages`: per page, selectors in order of preference and a pure extractor (HTML in, domain type out)
+- `src/browser`: one shared browser on a persistent profile, a call queue, paced and retried page loads
+- `src/pacing`: the gap between pages, the hourly cap and `Retry-After`
+- `src/basket`: add, remove and clear, each checked by reading the basket before and after
+- `src/tools`: one thin file per MCP tool, the registry that reads the config switches, the guard
+- `src/cli`: the login command
+- `test`: step definitions, the stand-in for Amazon, fixtures
+- `docs/adr`: decision records. `docs/plan`: the plan this work follows
 
-- **MCP Server** (`src/index.ts`): Defines and exposes tools via the MCP protocol
-- **Amazon Scraper** (`src/amazon.ts`): Contains all Amazon interaction logic using Puppeteer and Cheerio
-- **Configuration** (`src/config.ts`): Manages server settings and paths
-- **Browser Utils** (`src/utils.ts`): Helper functions for Puppeteer browser automation
+## Rules
 
-### Key Dependencies
-
-- `@modelcontextprotocol/sdk`: MCP framework
-- `puppeteer`: Browser automation
-- `cheerio`: HTML parsing
-- `zod`: Schema validation
-
-### Authentication
-
-The session lives in a browser profile next to the config file. The account holder runs `pnpm run login` once and
-signs in in the window that opens. The server never sees a password or a cookie file.
-
-## Important Implementation Details
-
-### Browser Automation
-- One headless Chrome is started on first use, shared by every call and closed when idle
-- The browser runs as itself and adds `Agent/mcp-server-amazon` to its user agent
-- A robot check stops the call. It is never answered
-
-### Error Handling
-- Detects login page redirects and throws authentication errors
-- Implements retry logic for network failures
-- Provides detailed error messages for debugging
-
-### Mock Mode
-- Set `USE_MOCK_RESPONSES=true` in environment to use mock HTML files
-- Mock files stored in `mock/` directory
-- Useful for development and testing without hitting Amazon
-
-### Logging
-- Server logs to `~/Library/Logs/Claude/mcp-server-amazon.log`
-- Check logs for debugging authentication or scraping issues
-
-## MCP Tools Exposed
-
-1. `search-products`: Search Amazon catalog
-2. `get-product-details`: Get detailed product information
-3. `get-orders-history`: View past orders
-4. `get-cart-content`: View current cart
-5. `add-to-cart`: Add items to cart
-6. `remove-from-cart`: Remove a single item from the cart by ASIN (leaves other items untouched)
-7. `clear-cart`: Remove all items from cart
-8. `perform-purchase`: Complete purchase (mock mode only)
-
-## Testing Approach
-
-No formal test suite exists. Testing is done through:
-- Manual testing with Claude Desktop
-- Mock mode for development
-- Log analysis for debugging
-
-## Common Issues
-
-1. **Authentication failures**: Run `pnpm run login` again
-2. **Scraping failures**: Amazon HTML structure may have changed
-3. **Rate limiting**: Add delays between requests if needed
+- The plan in `docs/plan/0001-prickles-treatment.md` and the Gherkin in `features/` are the specification.
+- Test first. A change to behaviour starts with a failing spec or scenario.
+- Lint is law: functions of 15 lines, files of 150, three parameters, complexity of 3, no `any`, explicit return
+  types, kebab-case file names, no import cycles, no comments and no disabled rules.
+- A change to `src/` needs an entry in `CHANGELOG.md` saying what changed and why. CI checks it.
+- A significant decision gets a record in `docs/adr`, status Proposed.
+- Documents are in the third person and name nobody.
+- Never point a test at a real Amazon site. Never add a purchase tool. Never solve or work round a robot check.
+  Never add a flag that weakens the browser's sandbox or disguises the browser.
+- Pull requests go to `nark3d/mcp-server-amazon`, not to the upstream repository.

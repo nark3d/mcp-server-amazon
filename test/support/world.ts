@@ -24,6 +24,7 @@ export class AmazonWorld extends World {
   readonly fakeAmazon = new FakeAmazon()
   readonly environment: Record<string, string> = {}
   serverLog = ''
+  pointsAtStandIn = true
   toolNames: string[] = []
   outcome: CallOutcome | undefined
   outcomes: CallOutcome[] = []
@@ -81,7 +82,8 @@ export class AmazonWorld extends World {
 
   async serverEnvironment(): Promise<Record<string, string>> {
     const origin = await this.fakeAmazon.start()
-    return { ...this.environment, MCP_AMAZON_CONFIG: this.configFile, MCP_AMAZON_TEST_ORIGIN: origin }
+    const standIn: Record<string, string> = this.pointsAtStandIn ? { MCP_AMAZON_TEST_ORIGIN: origin } : {}
+    return { ...this.environment, ...standIn, MCP_AMAZON_CONFIG: this.configFile }
   }
 
   private connected(): Promise<Client> {

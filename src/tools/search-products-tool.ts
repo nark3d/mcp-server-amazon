@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { logged } from '../pages/logged.js'
 import { extractSearchResults } from '../pages/search-extract.js'
 import { RESULTS_LIST, searchRows } from '../pages/search-selectors.js'
+import { READS_AMAZON } from './annotations.js'
 import type { Guard } from './guard.js'
 import { jsonResult, textResult } from './tool-result.js'
 
@@ -27,5 +28,5 @@ export function registerSearchProducts(server: McpServer, guard: Guard): void {
     const products = logged(extractSearchResults(await site.browser.read(url, RESULTS_READY), site.marketplace))
     return products.length === 0 ? textResult('No products were found for that search.') : jsonResult(products)
   })
-  server.registerTool('search-products', { description, inputSchema }, run)
+  server.registerTool('search-products', { title: 'Search Amazon', description, annotations: READS_AMAZON, inputSchema }, run)
 }

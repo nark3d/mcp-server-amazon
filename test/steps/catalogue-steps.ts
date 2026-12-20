@@ -4,6 +4,7 @@ import type { ReplyPrice } from '../support/basket-reply.js'
 import { cables, type FakeResult } from '../support/fake/search-page.js'
 import type { ProductKind } from '../support/fake/shop.js'
 import { errorText, replyOf, textOf } from '../support/reply.js'
+import { eventually } from '../support/eventually.js'
 import type { AmazonWorld } from '../support/world.js'
 
 interface FoundProduct {
@@ -109,7 +110,11 @@ Then('the message names the page and the missing field', function (this: AmazonW
   assert.match(errorText(this), /The product page has changed: no known selector matched the title\./)
 })
 
-Then('every page request goes to {string}', function (this: AmazonWorld, host: string) {
-  this.log(`Not automated. The stand-in cannot answer as ${host} without a certificate the browser trusts.`)
-  return 'pending'
+Given('the server is not pointed at the stand-in', function (this: AmazonWorld) {
+  this.pointsAtStandIn = false
+})
+
+Then('the server log says pages are opened on {string}', async function (this: AmazonWorld, origin: string) {
+  const wanted = `Pages are opened on ${origin}`
+  assert.ok(await eventually(() => this.serverLog.includes(wanted)), `the server log was: ${this.serverLog}`)
 })
