@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { giftOptionsUrl, isGiftOptionsPage, mayPass, purchaseIn } from './checkout-rules.js'
+import { checkoutEntryUrl, giftOptionsUrl, isGiftOptionsPage, mayPass, purchaseIn, whereItStopped } from './checkout-rules.js'
 
 const SITE = 'https://www.amazon.co.uk'
 const PURCHASE = 'p-000-0000000-0000001'
@@ -60,5 +60,28 @@ describe('purchaseIn', () => {
 describe('giftOptionsUrl', () => {
   it('is the gift options page of that purchase', () => {
     expect(isGiftOptionsPage(giftOptionsUrl(SITE, PURCHASE))).toBe(true)
+  })
+})
+
+describe('checkoutEntryUrl', () => {
+  it('is the way in that the gift tools are allowed to use', () => {
+    expect(mayPass(checkoutEntryUrl(SITE), 'gift-options')).toBe(true)
+  })
+})
+
+describe('the upsell page the basket button leads to', () => {
+  it('is refused, so the server never presses that button', () => {
+    expect(mayPass(`${SITE}/checkout/byg/ref=ox_sc_byg_proceed?experienceType=ssdCarousel`, 'gift-options')).toBe(false)
+  })
+})
+
+describe('whereItStopped', () => {
+  it('names the refused addresses by path, with the purchase left out', () => {
+    const refused = [`${SITE}/checkout/byg/ref=x?token=secret`, `${SITE}/checkout/p/${PURCHASE}/pay?x=1`]
+    expect(whereItStopped(refused)).toBe('/checkout/byg/ref=x, /checkout/p/…/pay')
+  })
+
+  it('says so when nothing was refused', () => {
+    expect(whereItStopped([])).toBe('nowhere it recognised')
   })
 })

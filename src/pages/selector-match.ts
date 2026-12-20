@@ -36,8 +36,16 @@ function select(scope: Elements, css: string): Elements {
   return css === SELF ? scope : scope.find(css)
 }
 
+const NOT_SHOWN_TO_A_READER = 'style, script, noscript, template'
+
+function wordsIn(element: Elements): string {
+  const copy = element.clone()
+  copy.find(NOT_SHOWN_TO_A_READER).remove()
+  return copy.text()
+}
+
 function rawValue(element: Elements, source: Source): string | undefined {
-  return source.attribute === undefined ? element.text() : element.attr(source.attribute)
+  return source.attribute === undefined ? wordsIn(element) : element.attr(source.attribute)
 }
 
 function valueOf(scope: Elements, source: Source): string {

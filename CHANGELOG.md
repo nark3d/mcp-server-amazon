@@ -145,6 +145,12 @@ user to do something.
 
 ### Fixed
 
+- The gift tools enter checkout by its entry address. They no longer press "Proceed to checkout".
+  Why: on amazon.co.uk that button leads to an upsell page first. It was not an allowed address, so the gate refused it and the tools stopped.
+- A `checkout-stop` error names the address that was refused.
+  Why: the first live run stopped and did not say where.
+- Text read from a page leaves out any style or script inside it.
+  Why: a delivery line came back with a CSS rule in the middle of it.
 - The server closes its browser at once when it reports `signed-out` or `robot-check`.
   Why: it kept the browser profile for five more minutes, so the login command it had just asked for was refused.
 - The delivery estimate is found on product pages that use the smaller delivery block.
