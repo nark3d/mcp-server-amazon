@@ -37,8 +37,8 @@ function subtotal(basket: readonly BasketLine[]): string {
   const total = basket.reduce((sum, held) => sum + pence(held), 0)
   return `<div data-name="Subtotals" class="sc-subtotal">
     <span id="sc-subtotal-amount-activecart"><span class="sc-price">£${(total / 100).toFixed(2)}</span></span></div>
-    <span id="sc-buy-box-ptc-button"><input name="proceedToRetailCheckout" type="submit" value="Proceed to Checkout"
-      onclick="location.href = '/checkout/entry/cart'"></span>`
+    <form id="gutterCartViewForm" method="get" action="/checkout/byg/ref=fake_proceed">
+      <span id="sc-buy-box-ptc-button"><input name="proceedToRetailCheckout" type="submit" value="Proceed to Checkout"></span></form>`
 }
 
 const EMPTY = '<h2>Your Amazon Basket is empty</h2>'

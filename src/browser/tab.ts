@@ -1,8 +1,10 @@
 import type { Page } from 'puppeteer'
 import type { KeepPage } from '../diagnostics/page-keeper.js'
 import type { Pacer } from '../pacing/pacer.js'
+import { pageKind } from '../pages/page-kind.js'
 import { openPage } from './open-page.js'
 import { retrying } from './retrying.js'
+import { refuseUnusable } from './visit.js'
 
 const SETTLE_MS = 10_000
 
@@ -23,6 +25,12 @@ export class Tab {
       await this.manners.pacer.takeTurn()
       await openPage(this.page, url)
     }, this.manners.retryPauses)
+  }
+
+  async follow(url: string): Promise<void> {
+    await this.manners.pacer.takeTurn()
+    await this.page.goto(url, { waitUntil: 'domcontentloaded' }).catch(() => undefined)
+    refuseUnusable(pageKind(await this.page.content().catch(() => '')))
   }
 
   async settle(selector: string): Promise<void> {

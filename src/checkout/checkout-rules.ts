@@ -32,3 +32,16 @@ export function purchaseIn(url: string): string | undefined {
 export function giftOptionsUrl(origin: string, purchase: string): string {
   return `${origin}/checkout/p/${purchase}/gift?pipelineType=Chewbacca&referrer=gift`
 }
+
+export function checkoutEntryUrl(origin: string): string {
+  return `${origin}/checkout/entry/cart?proceedToCheckout=1`
+}
+
+function withoutThePurchase(url: string): string {
+  return pathOf(url).replace(/\/p-[\d-]+\//, '/…/')
+}
+
+export function whereItStopped(refused: readonly string[]): string {
+  const paths = [...new Set(refused.map(withoutThePurchase))]
+  return paths.length === 0 ? 'nowhere it recognised' : paths.join(', ')
+}
