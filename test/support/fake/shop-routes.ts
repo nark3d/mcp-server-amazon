@@ -36,12 +36,20 @@ function afterwards(change: (asin: string) => void): Handler {
   }
 }
 
+function giftTick(shop: Shop): Handler {
+  return visit => {
+    shop.markGift(parameter(visit.url, 'asin'), parameter(visit.url, 'gift') === 'true')
+    done(visit)
+  }
+}
+
 function clickRoutes(shop: Shop): Routes {
   return {
     '/fake-add-to-basket': addToBasket(shop),
     '/fake-delete': afterwards(asin => {
       shop.remove(asin)
     }),
+    '/fake-gift': giftTick(shop),
     '/fake-decline-cover': afterwards(() => (shop.coverDeclines += 1)),
     '/fake-add-cover': afterwards(() => {
       shop.put(COVER_ASIN, 1)

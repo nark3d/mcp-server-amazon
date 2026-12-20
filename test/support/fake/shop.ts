@@ -42,6 +42,10 @@ export class Shop {
   addClicks = 0
   usualKind: ProductKind = 'available'
   coverDeclines = 0
+  giftClicks = 0
+  ignoresGiftTick = false
+  readonly gifts = new Set<string>()
+  readonly withoutGiftBox = new Set<string>()
   readonly products = new Map<string, FakeProduct>()
   readonly addOutcomes = new Map<string, AddOutcome>()
   readonly limits = new Map<string, number>()
@@ -67,6 +71,13 @@ export class Shop {
     const { title, price } = this.productFor(asin)
     this.remove(asin)
     this.basket.push({ asin, title, price, quantity: allowed, isSubscription })
+  }
+
+  markGift(asin: string, isGift: boolean): void {
+    this.giftClicks += 1
+    if (this.ignoresGiftTick) return
+    if (isGift) this.gifts.add(asin)
+    else this.gifts.delete(asin)
   }
 
   remove(asin: string): void {

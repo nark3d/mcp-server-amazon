@@ -4,25 +4,17 @@ import type { Asin } from '../domain/asin.js'
 import type { Basket } from '../domain/basket.js'
 import type { Site } from '../tools/site.js'
 import { ToolError } from '../tools/tool-error.js'
-import { ACTIVE_BASKET_SCOPES, DELETE_BUTTONS } from './action-selectors.js'
+import { DELETE_BUTTONS } from './action-selectors.js'
+import { basketPageChanged, basketRow, rowSelectors } from './basket-row.js'
 import { firstMatch } from './first-match.js'
 import { quantityOf, readBasket } from './read-basket.js'
 
 const ROW_GONE_MS = 10_000
 
-function rowSelectors(asin: Asin): string[] {
-  return ACTIVE_BASKET_SCOPES.map(scope => `${scope} [data-asin="${asin}"]`)
-}
-
-function pageChanged(what: string): ToolError {
-  return new ToolError('page-changed', `The basket page has no ${what} the server knows.`)
-}
-
 async function deleteButton(page: Page, asin: Asin): Promise<ElementHandle> {
-  const row = await firstMatch(page, rowSelectors(asin))
-  if (row === undefined) throw pageChanged('row for that item')
+  const row = await basketRow(page, asin)
   const button = await firstMatch(row, DELETE_BUTTONS)
-  if (button === undefined) throw pageChanged('delete button')
+  if (button === undefined) throw basketPageChanged('delete button')
   return button
 }
 

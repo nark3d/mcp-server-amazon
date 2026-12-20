@@ -13,9 +13,16 @@ function price(held: BasketLine): string {
     <span class="a-offscreen">${held.price}</span></span></div>`
 }
 
-function row(held: BasketLine, itemType: 'active' | 'saved'): string {
+function giftBox(held: BasketLine, shop: Shop): string {
+  if (shop.withoutGiftBox.has(held.asin)) return ''
+  const checked = shop.gifts.has(held.asin) ? ' checked=""' : ''
+  return `<div class="a-checkbox a-checkbox-fancy sc-gift-option"><label><input type="checkbox" name="" value=""${checked}>
+    <span class="a-label a-checkbox-label">This will be a gift</span></label></div>`
+}
+
+function row(held: BasketLine, itemType: 'active' | 'saved', gift = ''): string {
   return `<div class="a-row sc-list-item" role="listitem" data-asin="${held.asin}" data-itemtype="${itemType}">
-    ${title(held)}${price(held)}
+    ${title(held)}${price(held)}${gift}
     <fieldset name="sc-quantity"><span data-a-selector="value">${String(held.quantity)}</span></fieldset>
     <span data-action="delete-${itemType}"><input type="submit" value="Delete"></span>
   </div>`
@@ -35,9 +42,10 @@ function subtotal(basket: readonly BasketLine[]): string {
 
 const EMPTY = '<h2>Your Amazon Basket is empty</h2>'
 
-function activeItems(basket: readonly BasketLine[]): string {
+function activeItems(shop: Shop): string {
+  const { basket } = shop
   if (basket.length === 0) return EMPTY
-  const rows = basket.map(held => row(held, 'active')).join('')
+  const rows = basket.map(held => row(held, 'active', giftBox(held, shop))).join('')
   return `<form id="activeCartViewForm" data-name="Active Items" onsubmit="return false">${rows}</form>${subtotal(basket)}`
 }
 
@@ -45,6 +53,15 @@ function savedItems(saved: readonly BasketLine[]): string {
   if (saved.length === 0) return ''
   return `<div id="sc-saved-cart"><h2>Saved for later</h2>${saved.map(held => row(held, 'saved')).join('')}</div>`
 }
+
+const GIFT_SCRIPT = `
+  document.addEventListener('change', event => {
+    const box = event.target.closest('.sc-gift-option input')
+    if (box === null) return
+    const asin = box.closest('[data-asin]').dataset.asin
+    fetch('/fake-gift?asin=' + asin + '&gift=' + box.checked, { method: 'POST' })
+  })
+`
 
 const DELETE_SCRIPT = `
   document.addEventListener('click', async event => {
@@ -62,9 +79,9 @@ function showLater(html: string, delayMs: number): string {
 }
 
 export function basketPage(shop: Shop, showItemsAfterMs: number): string {
-  const items = activeItems(shop.basket)
+  const items = activeItems(shop)
   const shown = showItemsAfterMs === 0 ? items : showLater(items, showItemsAfterMs)
   return page(`${SIGNED_IN_GREETING}
     <div id="sc-active-cart" data-name="Active Cart">${shown}</div>
-    ${savedItems(shop.saved)}<script>${DELETE_SCRIPT}</script>`)
+    ${savedItems(shop.saved)}<script>${DELETE_SCRIPT}</script><script>${GIFT_SCRIPT}</script>`)
 }
