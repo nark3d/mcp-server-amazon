@@ -45,3 +45,15 @@ export const basketSubtotal: ValueField = {
 export const EMPTY_BASKET_MARKERS = '.sc-your-amazon-cart-is-empty, .sc-empty-cart-banner'
 
 export const EMPTY_BASKET_WORDING = /Your Amazon (Cart|Basket) is empty/i
+
+export const basketItemDelivery: ValueField = {
+  name: 'item delivery',
+  sources: [text('.udm-primary-delivery-message'), text('.sc-delivery-messaging')],
+}
+
+export const basketItemVariants: ElementsField = {
+  name: 'item variants',
+  selectors: ['.sc-product-variation'],
+}
+
+export const GIFT_BOX = '.sc-gift-option input[type="checkbox"]'

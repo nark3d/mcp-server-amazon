@@ -43,6 +43,12 @@ user to do something.
 
 ### Added
 
+- Each basket item carries what the basket page shows beside it: the delivery line with its latest arrival date, the variant lines such as "Scent Name" and whether "This will be a gift" is ticked.
+  Why: an assistant checking a basket of presents had to open every product again to see which scent was chosen and when it would arrive.
+- `get-product-details` gives the brand, the selected variants and Amazon's note about arriving before Christmas.
+  Why: the page shows all three and the reply had none of them.
+- `search-products` gives each result's rating, review count and delivery estimate. The brand is given where the page shows one, which amazon.co.uk mostly does not.
+  Why: choosing between results meant opening each one.
 - The server logs the address it opens pages on when it starts.
   Why: a wrong marketplace in the config should be visible before the first call.
 - `get-product-details` gives the delivery estimate and the fastest delivery estimate the product page shows.
@@ -128,6 +134,8 @@ user to do something.
 
 ### Fixed
 
+- The delivery estimate is found on product pages that use the smaller delivery block.
+  Why: the selector named one size of block, and saved pages from 2026-12-20 showed two.
 - The basket subtotal and the delete button are looked for first where amazon.co.uk has them.
   Why: the live run on 2026-12-20 found both only on their second selector, which filled the log with fallback notes.
 - The basket extractor recognises an empty basket by its structure and by both wordings, "Cart" and "Basket".

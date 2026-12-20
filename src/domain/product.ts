@@ -1,12 +1,9 @@
 import type { Asin } from './asin.js'
+import type { DeliveryEstimate } from './delivery-estimate.js'
 import type { Price } from './money.js'
+import type { Variant } from './variant.js'
 
 export type Availability = 'available' | 'unavailable'
-
-export interface DeliveryEstimate {
-  readonly text: string
-  readonly latestArrival: string
-}
 
 export interface Product {
   readonly asin: Asin
@@ -17,4 +14,7 @@ export interface Product {
   readonly reviewCount: number | null
   readonly delivery: DeliveryEstimate | null
   readonly fastestDelivery: DeliveryEstimate | null
+  readonly deliveryNote: string | null
+  readonly brand: string | null
+  readonly variants: readonly Variant[]
 }

@@ -25,7 +25,7 @@ const inputSchema = {
 export function registerSearchProducts(server: McpServer, guard: Guard): void {
   const run = guard(async ({ searchTerm }: { searchTerm: string }, site) => {
     const url = `${site.origin}/s?k=${encodeURIComponent(searchTerm)}`
-    const products = logged(extractSearchResults(await site.browser.read(url, RESULTS_READY), site.marketplace))
+    const products = logged(extractSearchResults(await site.browser.read(url, RESULTS_READY), site.marketplace, new Date()))
     return products.length === 0 ? textResult('No products were found for that search.') : jsonResult(products)
   })
   server.registerTool('search-products', { title: 'Search Amazon', description, annotations: READS_AMAZON, inputSchema }, run)

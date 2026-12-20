@@ -25,3 +25,23 @@ export const SPONSORED_ROW = '.AdHolder'
 
 export const RESULTS_LIST = '.s-search-results, .s-main-slot'
 export const NO_RESULTS_WORDING = /No results for/i
+
+export const searchResultRating: ValueField = {
+  name: 'result rating',
+  sources: [text('i[class*="a-icon-star"] .a-icon-alt'), attribute('[aria-label*="out of 5 stars"]', 'aria-label')],
+}
+
+export const searchResultReviewCount: ValueField = {
+  name: 'result review count',
+  sources: [attribute('a[href*="customerReviews"]', 'aria-label')],
+}
+
+export const searchResultBrand: ValueField = {
+  name: 'result brand',
+  sources: [text('h2.a-size-mini')],
+}
+
+export const searchResultDelivery: ValueField = {
+  name: 'result delivery',
+  sources: [text('.udm-primary-delivery-message'), text('[data-cy="delivery-recipe"]')],
+}
