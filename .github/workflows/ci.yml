@@ -28,7 +28,26 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm test:features
+      - name: Allow user namespaces for the test browser so its sandbox stays on
+        if: runner.os == 'Linux'
+        run: |
+          chrome="$(node -e "console.log(require('puppeteer').executablePath())")"
+          cat <<EOF | sudo tee /etc/apparmor.d/mcp-server-amazon-chrome
+          abi <abi/4.0>,
+          include <tunables/global>
+
+          profile mcp-server-amazon-chrome "$chrome" flags=(unconfined) {
+            userns,
+            include if exists <local/mcp-server-amazon-chrome>
+          }
+          EOF
+          sudo apparmor_parser -r /etc/apparmor.d/mcp-server-amazon-chrome
+      - name: Behaviour tests on a virtual display for the visible login window
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum pnpm test:features
+      - name: Behaviour tests
+        if: runner.os != 'Linux'
+        run: pnpm test:features
       - run: pnpm build
       - name: A change to src/ needs a changelog entry
         if: github.event_name == 'pull_request'

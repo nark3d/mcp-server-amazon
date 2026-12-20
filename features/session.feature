@@ -59,3 +59,15 @@ Feature: The Amazon session lives in a browser profile the user signs in to
     When the server starts a browser
     Then it is not started with "--no-sandbox" or "--disable-web-security"
     And its user agent is the installed browser's own
+    And its user agent ends with "Agent/mcp-server-amazon"
+
+  Scenario: A sign-in made in the login window is still there for the headless server
+    Given the user has signed in through the login window
+    When a client calls "get-cart-content"
+    Then the basket is returned without a sign-in page being shown
+
+  Scenario: A sign-in cookie with no expiry date does not outlast the login window
+    Given Amazon's sign-in cookie has no expiry date
+    And the user has signed in through the login window
+    When a client calls "get-cart-content"
+    Then the call fails with error code "signed-out"
