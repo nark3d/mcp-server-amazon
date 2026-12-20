@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { addItem, type Addition, type Wanted } from '../basket/add-item.js'
 import { asinSchema } from '../domain/asin.js'
 import { quantitySchema } from '../domain/quantity.js'
+import { ADDS_TO_THE_BASKET } from './annotations.js'
 import type { Guard } from './guard.js'
 import { textResult } from './tool-result.js'
 
@@ -24,5 +25,5 @@ export function registerAddToCart(server: McpServer, guard: Guard): void {
     const addition = await site.browser.use(tab => addItem(tab, site, wanted))
     return textResult(describeAddition(addition))
   })
-  server.registerTool('add-to-cart', { description, inputSchema: { asin: asinSchema, quantity: quantitySchema } }, run)
+  server.registerTool('add-to-cart', { title: 'Add to the basket', description, annotations: ADDS_TO_THE_BASKET, inputSchema: { asin: asinSchema, quantity: quantitySchema } }, run)
 }
