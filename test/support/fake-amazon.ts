@@ -1,73 +1,64 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import { createServer, type IncomingMessage, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { basketPage, ordersPage, productPage, robotCheckPage, searchPage, signInPage } from './fake-pages.js'
+import { Account } from './fake/account.js'
+import { Catalogue } from './fake/catalogue.js'
+import { Faults } from './fake/faults.js'
+import { done, notFound, type Handler, type Routes, type Visit } from './fake/http.js'
+import { shopRoutes } from './fake/shop-routes.js'
+import { Shop } from './fake/shop.js'
 
 export interface SeenRequest {
   readonly method: string
   readonly path: string
+  readonly url: string
+  readonly host: string
   readonly userAgent: string
+  readonly at: number
 }
 
-type Handler = (request: IncomingMessage, response: ServerResponse) => void
+const UNASKED_BROWSER_REQUESTS = new Set(['/favicon.ico'])
+const INTERNAL = '/fake-'
 
-const SESSION_COOKIE = 'fake-session=1'
-
-function send(html: string): Handler {
-  return (_, response) => {
-    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(html)
-  }
-}
-
-const notFound: Handler = (_, response) => {
-  response.writeHead(404).end()
-}
-
-function routeOf(request: IncomingMessage): string {
-  const path = new URL(String(request.url), 'http://fake').pathname
-  return path.replace(/^\/dp\/.*/, '/dp')
+function routeOf(url: URL): string {
+  return url.pathname.replace(/^\/dp\/.*/, '/dp')
 }
 
 export class FakeAmazon {
   readonly requests: SeenRequest[] = []
+  readonly shop = new Shop()
+  readonly account = new Account()
+  readonly catalogue = new Catalogue()
+  readonly faults = new Faults()
   seenText = ''
   typedCount = 0
-  userIsReady = false
-  sessionsAreValid = true
-  cookieLifetime: 'persistent' | 'session' = 'persistent'
-  answersWithRobotCheck = false
-  basketQuantity = 1
+  clickedCount = 0
   mostAtOnce = 0
   private waiting = 0
-  private answerDelayMs = 0
   private origin: Promise<string> | undefined
   private readonly server: Server = createServer((request, response) => {
-    this.handle(request, response)
+    this.handle({ url: new URL(String(request.url), 'http://fake'), request, response })
   })
 
-  private readonly routes: Readonly<Partial<Record<string, Handler>>> = {
-    '/ap/signin': send(signInPage),
-    '/gp/css/order-history': this.forAccount(send(ordersPage)),
-    '/gp/cart/view.html': this.forAccount((request, response) => {
-      send(basketPage(this.basketQuantity))(request, response)
-    }),
-    '/dp': send(productPage),
-    '/s': send(searchPage),
-    '/fake-sign-in': (_, response) => {
-      response.writeHead(302, { 'set-cookie': this.sessionCookie(), location: '/gp/css/order-history' }).end()
-    },
-    '/fake-user-ready': (_, response) => response.end(String(this.userIsReady)),
-    '/fake-add-to-basket': (_, response) => {
-      this.basketQuantity += 1
-      response.end()
-    },
-    '/fake-typed': (_, response) => {
+  private readonly routes: Routes = {
+    ...this.account.routes,
+    ...this.catalogue.routes(handler => this.account.only(handler)),
+    ...shopRoutes(this.shop, this.faults, handler => this.account.only(handler)),
+    '/fake-typed': visit => {
       this.typedCount += 1
-      response.end()
+      done(visit)
+    },
+    '/fake-clicked': visit => {
+      this.clickedCount += 1
+      done(visit)
     },
   }
 
   get requestCount(): number {
     return this.requests.length
+  }
+
+  get pageRequests(): SeenRequest[] {
+    return this.requests.filter(request => !request.path.startsWith(INTERNAL))
   }
 
   start(): Promise<string> {
@@ -96,18 +87,19 @@ export class FakeAmazon {
     return `http://127.0.0.1:${String(port)}`
   }
 
-  private handle(request: IncomingMessage, response: ServerResponse): void {
-    const path = routeOf(request)
-    this.record(request, path)
+  private handle(visit: Visit): void {
+    const path = routeOf(visit.url)
+    if (UNASKED_BROWSER_REQUESTS.has(path)) return void visit.response.writeHead(204).end()
+    this.record(visit.request, path)
     const handler = this.handlerFor(path)
-    if (handler === notFound) handler(request, response)
-    else this.answerLater(() => {
-      handler(request, response)
+    this.answerLater(() => {
+      handler(visit)
     })
   }
 
   private handlerFor(path: string): Handler {
-    return this.answersWithRobotCheck ? send(robotCheckPage) : (this.routes[path] ?? notFound)
+    const usual = this.routes[path] ?? notFound
+    return path.startsWith(INTERNAL) ? usual : this.faults.answerOr(usual)
   }
 
   private answerLater(answer: () => void): void {
@@ -116,34 +108,22 @@ export class FakeAmazon {
     setTimeout(() => {
       this.waiting -= 1
       answer()
-    }, this.answerDelayMs)
-  }
-
-  holdEveryAnswerBackSoOverlappingCallsShow(): void {
-    this.answerDelayMs = 400
+    }, this.faults.answerDelayMs)
   }
 
   private record(request: IncomingMessage, path: string): void {
-    this.requests.push({ method: String(request.method), path, userAgent: String(request.headers['user-agent']) })
-    this.seenText += `${String(request.url)}\n`
+    const { method, url, headers } = request
+    this.requests.push({
+      method: String(method),
+      path,
+      url: String(url),
+      host: String(headers.host),
+      userAgent: String(headers['user-agent']),
+      at: Date.now(),
+    })
+    this.seenText += `${String(url)}\n`
     request.on('data', (chunk: Buffer) => {
       this.seenText += chunk.toString()
     })
-  }
-
-  private sessionCookie(): string {
-    const lifetime = this.cookieLifetime === 'persistent' ? '; Max-Age=3600' : ''
-    return `${SESSION_COOKIE}; Path=/${lifetime}`
-  }
-
-  private hasSession(request: IncomingMessage): boolean {
-    return this.sessionsAreValid && String(request.headers.cookie).includes(SESSION_COOKIE)
-  }
-
-  private forAccount(signedIn: Handler): Handler {
-    return (request, response) => {
-      if (this.hasSession(request)) signedIn(request, response)
-      else response.writeHead(302, { location: '/ap/signin' }).end()
-    }
   }
 }

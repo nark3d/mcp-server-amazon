@@ -1,0 +1,77 @@
+export interface BasketLine {
+  readonly asin: string
+  readonly title: string
+  readonly price: string
+  readonly quantity: number
+  readonly isSubscription: boolean
+}
+
+export type ProductKind =
+  | 'available'
+  | 'unavailable'
+  | 'no-title'
+  | 'subscribe-and-save'
+  | 'protection-plan'
+  | 'alternative-button'
+  | 'unknown-button'
+  | 'missing'
+
+export type AddOutcome = 'adds' | 'confirms-without-adding' | 'adds-but-never-answers'
+
+export interface FakeProduct {
+  readonly asin: string
+  readonly title: string
+  readonly price: string
+  readonly kind: ProductKind
+}
+
+export const COVER_ASIN = 'B0COVER001'
+export const UNREADABLE_PRICE = 'See price in basket'
+
+const NO_LIMIT = 999
+
+export function line(asin: string, quantity = 1): BasketLine {
+  return { asin, title: `Test product ${asin}`, price: '£9.99', quantity, isSubscription: false }
+}
+
+export class Shop {
+  basket: BasketLine[] = []
+  saved: BasketLine[] = []
+  addClicks = 0
+  usualKind: ProductKind = 'available'
+  coverDeclines = 0
+  readonly products = new Map<string, FakeProduct>()
+  readonly addOutcomes = new Map<string, AddOutcome>()
+  readonly limits = new Map<string, number>()
+
+  productFor(asin: string): FakeProduct {
+    return this.products.get(asin) ?? { asin, title: `Test product ${asin}`, price: '£9.99', kind: this.usualKind }
+  }
+
+  stock(asin: string, changes: Partial<FakeProduct>): void {
+    this.products.set(asin, { ...this.productFor(asin), ...changes })
+  }
+
+  addOutcomeFor(asin: string): AddOutcome {
+    return this.addOutcomes.get(asin) ?? 'adds'
+  }
+
+  quantityOf(asin: string): number {
+    return this.basket.filter(held => held.asin === asin).reduce((total, held) => total + held.quantity, 0)
+  }
+
+  put(asin: string, quantity: number, isSubscription = false): void {
+    const allowed = Math.min(this.quantityOf(asin) + quantity, this.limits.get(asin) ?? NO_LIMIT)
+    const { title, price } = this.productFor(asin)
+    this.remove(asin)
+    this.basket.push({ asin, title, price, quantity: allowed, isSubscription })
+  }
+
+  remove(asin: string): void {
+    this.basket = this.basket.filter(held => held.asin !== asin)
+  }
+
+  snapshot(): string {
+    return JSON.stringify({ basket: this.basket, saved: this.saved })
+  }
+}

@@ -5,7 +5,9 @@ import { ToolError } from '../tools/tool-error.js'
 const SIGNED_OUT =
   'Amazon is asking for a sign-in. Run the login command (`pnpm run login`), ' +
   'sign in in the window that opens and try again.'
-const ROBOT_CHECK = 'Amazon answered with a robot check. The server does not answer robot checks. Try again later.'
+const ROBOT_CHECK =
+  'Amazon answered with a robot check. The server does not answer robot checks. Run the login command ' +
+  '(`pnpm run login`), open Amazon in the login window, complete the check there and try again.'
 
 const REFUSALS: Partial<Record<PageKind, ToolError>> = {
   'signed-out': new ToolError('signed-out', SIGNED_OUT),

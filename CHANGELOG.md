@@ -27,6 +27,8 @@ user to do something.
   Why: disguising automated access is dishonest towards Amazon and puts the account at risk.
 - A robot check stops the call with a `robot-check` error. The server never answers one.
   Why: answering a robot check is exactly what the check exists to prevent.
+- The `robot-check` error tells the user to open Amazon in the login window and complete the check there.
+  Why: "try again later" left the user with nothing to do, and the check belongs to the person.
 - The browser is driven over a pipe and opens no debugging port.
   Why: any local program can connect to a debugging port and take over the signed-in browser.
 - A failed tool call is now an MCP error.
@@ -34,12 +36,16 @@ user to do something.
 
 ### Added
 
+- The server logs the address it opens pages on when it starts.
+  Why: a wrong marketplace in the config should be visible before the first call.
 - Every tool says whether it only reads, adds or removes, through MCP tool annotations.
   Why: a client can ask for confirmation before a tool that changes the basket, and could not tell which those were.
 - `pnpm smoke`, a live test the account holder runs by hand against their own basket.
   Why: the stand-in for Amazon cannot show that the selectors still match the real site.
 - `add-to-cart` takes a `quantity` from 1 to 10 and the reply gives the quantity the basket holds afterwards.
   Why: there was no way to add more than one, and no way to know how many went in.
+- `diagnostics.savePages` saves each page a tool reads into a `diagnostics` folder beside the config file. It is off by default.
+  Why: the setting existed and did nothing, and a page saved for debugging must never land in the repository folder.
 - Pages are opened with a fixed gap between them and a cap per hour, set under `pacing` in the config file.
   Why: the server opened pages as fast as it was asked to.
   See [decision record 5](docs/adr/0005-pages-are-paced-and-basket-changes-are-checked.md).
@@ -117,6 +123,8 @@ user to do something.
   Why: rows with no readable title or price were dropped without a word, so the basket looked smaller than it was.
 - An ASIN is a checked type: exactly ten capital letters and digits. Anything else is refused with `invalid-asin`.
   Why: the only check was the length, and an unchecked ASIN went straight into a CSS selector.
+- An invalid ASIN or quantity is refused by the tool itself, as an MCP error that starts with `[invalid-asin]` or `[invalid-quantity]`, before any page is opened.
+  Why: the refusal was a protocol error with no code, so a client could not tell it from any other bad request.
 - A price is an amount and a currency, such as 24.99 and `GBP`.
   Why: prices were passed on as whatever text the page held, so nothing could add them up or compare them.
 - Every field has a list of selectors in order of preference, and the extractor reports each fallback it used.

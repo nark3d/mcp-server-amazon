@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { Before, Given, Then, When } from '@cucumber/cucumber'
 import { isRunning, startedBrowsers } from '../support/browser-log.js'
 import { eventually } from '../support/eventually.js'
-import { FAKE_ASIN } from '../support/fake-pages.js'
+import { FAKE_ASIN } from '../support/fake/search-page.js'
+import { assertReplyIsTheBasket } from '../support/basket-reply.js'
+import { textOf } from '../support/reply.js'
 import { repoSnapshot } from '../support/repo-snapshot.js'
 import { signInToFake, untouchedUserAgent } from '../support/seed-profile.js'
-import type { AmazonWorld, CallOutcome } from '../support/world.js'
-import { errorText } from './tool-steps.js'
+import { errorText } from '../support/reply.js'
+import type { AmazonWorld } from '../support/world.js'
 
 const ARGUMENTS: Readonly<Record<string, Record<string, unknown>>> = {
   'search-products': { searchTerm: 'kettle' },
@@ -15,13 +17,6 @@ const ARGUMENTS: Readonly<Record<string, Record<string, unknown>>> = {
 
 function argumentsFor(tool: string): Record<string, unknown> {
   return ARGUMENTS[tool] ?? {}
-}
-
-function textOf(outcome: CallOutcome | undefined): string {
-  assert.ok(outcome?.kind === 'result', 'the call was expected to return a tool result')
-  const text = outcome.result.content.map(part => (part.type === 'text' ? part.text : '')).join('')
-  assert.notEqual(outcome.result.isError, true, `the call failed: ${text}`)
-  return text
 }
 
 async function seedSignedInProfile(world: AmazonWorld): Promise<void> {
@@ -40,6 +35,7 @@ function pathsSeen(world: AmazonWorld): string[] {
   return world.fakeAmazon.requests.map(request => request.path)
 }
 
+const LONG_ENOUGH_FOR_OVERLAPPING_CALLS_TO_SHOW_MS = 400
 const ADDING = ['/gp/cart/view.html', '/dp', '/fake-add-to-basket', '/gp/cart/view.html']
 const READING = ['/gp/cart/view.html']
 const ONE_CALL_THEN_THE_OTHER = [[...ADDING, ...READING].join(' '), [...READING, ...ADDING].join(' ')]
@@ -63,7 +59,7 @@ Given('the profile is signed in', async function (this: AmazonWorld) {
 
 Given("the profile's session has expired", async function (this: AmazonWorld) {
   await seedSignedInProfile(this)
-  this.fakeAmazon.sessionsAreValid = false
+  this.fakeAmazon.account.sessionsAreValid = false
 })
 
 Given('the server has a browser open on the profile', async function (this: AmazonWorld) {
@@ -85,13 +81,12 @@ When('a client calls {string} three times in a row', async function (this: Amazo
 })
 
 When('a client calls {string} and {string} at the same moment', async function (this: AmazonWorld, first: string, second: string) {
-  this.fakeAmazon.holdEveryAnswerBackSoOverlappingCallsShow()
+  this.fakeAmazon.faults.answerDelayMs = LONG_ENOUGH_FOR_OVERLAPPING_CALLS_TO_SHOW_MS
   this.outcomes = await Promise.all([this.call(first, argumentsFor(first)), this.call(second, argumentsFor(second))])
 })
 
 Then('the basket is returned without a sign-in page being shown', function (this: AmazonWorld) {
-  const basket = JSON.parse(textOf(this.outcome)) as { items: { asin: string }[] }
-  assert.equal(basket.items[0]?.asin, FAKE_ASIN)
+  assertReplyIsTheBasket(this)
   assert.ok(!this.fakeAmazon.sawPath('/ap/signin'), 'the sign-in page was shown')
 })
 

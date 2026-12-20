@@ -18,7 +18,7 @@ function loginOf(world: AmazonWorld): LoginRun {
 async function finishAfterSignIn(world: AmazonWorld): Promise<void> {
   const login = loginOf(world)
   assert.ok(login.isRunning, `the command finished before anyone signed in: ${login.output}`)
-  world.fakeAmazon.userIsReady = true
+  world.fakeAmazon.account.userIsReady = true
   assert.equal(await login.finished, 0, login.output)
 }
 
@@ -34,7 +34,7 @@ Given('the environment has AMAZON_EMAIL and AMAZON_PASSWORD set', function (this
 })
 
 Given("Amazon's sign-in cookie has no expiry date", function (this: AmazonWorld) {
-  this.fakeAmazon.cookieLifetime = 'session'
+  this.fakeAmazon.account.cookieLifetime = 'session'
 })
 
 Given('the user has signed in through the login window', async function (this: AmazonWorld) {

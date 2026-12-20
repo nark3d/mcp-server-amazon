@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asinSchema, isAsin, parseAsin } from './asin.js'
+import { asinArgument, isAsin, parseAsin } from './asin.js'
 import { DomainError } from './domain-error.js'
 
 const valid = ['B0TESTAAA1', '0123456789', 'ABCDEFGHIJ']
@@ -30,14 +30,18 @@ describe('parseAsin', () => {
   })
 })
 
-describe('asinSchema', () => {
+describe('asinArgument', () => {
   it.each(valid)('accepts %j', value => {
-    expect(asinSchema.parse(value)).toBe(value)
+    expect(parseAsin(asinArgument.parse(value))).toBe(value)
   })
 
-  it.each([...invalid, 42, undefined])('refuses %j with the code invalid-asin', value => {
-    const result = asinSchema.safeParse(value)
-    expect(result.success).toBe(false)
-    expect(result.error?.issues[0]?.message).toMatch(/^\[invalid-asin\] /)
+  it.each([...invalid, 42, undefined])('lets %j through to the tool, which refuses it as invalid-asin', value => {
+    const carried = asinArgument.safeParse(value)
+    expect(carried.success).toBe(true)
+    expect(() => parseAsin(carried.data)).toThrow(expect.objectContaining({ code: 'invalid-asin' }))
+  })
+
+  it('says what an ASIN is without repeating the code', () => {
+    expect(() => parseAsin('B0TEST')).toThrow(/^An ASIN is exactly 10 characters/)
   })
 })

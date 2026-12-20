@@ -14,7 +14,9 @@ import { siteFor } from './tools/site.js'
 const configResult = loadConfig(configPath(process.env, homedir()))
 const session = new BrowserSession(sessionSettings(process.env, homedir()))
 const server = new McpServer({ name: 'amazon', version: serverVersion() })
-registerTools(server, siteFor(configResult, process.env, session))
+const siteResult = siteFor(configResult, process.env, session)
+registerTools(server, siteResult)
+if (siteResult.ok) console.error(`[INFO] Pages are opened on ${siteResult.site.origin}`)
 
 const notice = orderingNotice(configResult)
 if (notice !== undefined) console.error(notice)

@@ -1,0 +1,64 @@
+import { insideScript, page } from './layout.js'
+import type { FakeProduct, ProductKind } from './shop.js'
+
+const QUANTITIES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+const ADD_SCRIPT = `
+  const purchase = { isSubscription: document.querySelector('.accordion-caption') !== null }
+  const show = html => document.body.insertAdjacentHTML('beforeend', html)
+  const post = path => fetch(path + '?asin=' + PRODUCT.asin, { method: 'POST' })
+  const added = () => show('<div id="attach-added-to-cart-message">Added to basket</div>')
+  const offerCover = () => {
+    show('<div id="attach-warranty"><input id="attachSiAddCoverage" type="submit" value="Add cover">' +
+      '<input id="attachSiNoCoverage" type="submit" value="No thanks"></div>')
+    document.getElementById('attachSiNoCoverage').addEventListener('click', () => post('/fake-decline-cover').then(added))
+    document.getElementById('attachSiAddCoverage').addEventListener('click', () => post('/fake-add-cover').then(added))
+  }
+  document.querySelector('.fake-one-time')?.addEventListener('click', () => { purchase.isSubscription = false })
+  document.querySelector('.fake-add').addEventListener('click', async () => {
+    const quantity = document.getElementById('quantity').value
+    const query = '&quantity=' + quantity + '&subscription=' + purchase.isSubscription
+    const answer = await (await fetch('/fake-add-to-basket?asin=' + PRODUCT.asin + query, { method: 'POST' })).json()
+    if (answer.offersCover) offerCover()
+    else if (answer.isConfirmed) show('<div id="sw-atc-confirmation">Added to basket</div>')
+  })
+`
+
+const PURCHASE_OPTIONS = `
+  <div class="a-accordion-row"><div class="accordion-caption"><span>Subscribe &amp; Save</span></div></div>
+  <div class="a-accordion-row"><div class="accordion-caption"><span class="fake-one-time">One-time purchase</span></div></div>
+`
+
+const BUTTONS: Readonly<Partial<Record<ProductKind, string>>> = {
+  'alternative-button': '<input class="fake-add" name="submit.add-to-cart" type="submit" value="Add to Basket">',
+  'unknown-button': '<button class="fake-add" id="redesigned-buy-button">Add to Basket</button>',
+}
+
+const STANDARD_BUTTON = '<input class="fake-add" id="add-to-cart-button" type="submit" value="Add to Basket">'
+
+function quantitySelect(): string {
+  const options = QUANTITIES.map(quantity => `<option value="${String(quantity)}">${String(quantity)}</option>`)
+  return `<select id="quantity" name="quantity">${options.join('')}</select>`
+}
+
+function buyBox(product: FakeProduct): string {
+  const options = product.kind === 'subscribe-and-save' ? PURCHASE_OPTIONS : ''
+  const button = BUTTONS[product.kind] ?? STANDARD_BUTTON
+  return `<span class="a-price priceToPay"><span class="a-offscreen">${product.price}</span></span>
+    ${options}${quantitySelect()}${button}
+    <script>const PRODUCT = ${insideScript({ asin: product.asin })};${ADD_SCRIPT}</script>`
+}
+
+const OUT_OF_STOCK = '<div id="availability"><div id="outOfStock"><span>Currently unavailable.</span></div></div>'
+
+function titleOf(product: FakeProduct): string {
+  if (product.kind === 'no-title') return `<h1 class="redesigned-heading">${product.title}</h1>`
+  return `<h1 id="title"><span id="productTitle">${product.title}</span></h1>`
+}
+
+export function productPage(product: FakeProduct): string {
+  const offer = product.kind === 'unavailable' ? OUT_OF_STOCK : buyBox(product)
+  return page(`<div id="dp">${titleOf(product)}${offer}</div>`)
+}
+
+export const noSuchProductPage = page('<h1>Sorry, we could not find that page</h1>')

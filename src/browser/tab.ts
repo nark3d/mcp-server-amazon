@@ -1,4 +1,5 @@
 import type { Page } from 'puppeteer'
+import type { KeepPage } from '../diagnostics/page-keeper.js'
 import type { Pacer } from '../pacing/pacer.js'
 import { openPage } from './open-page.js'
 import { retrying } from './retrying.js'
@@ -8,6 +9,7 @@ const SETTLE_MS = 10_000
 export interface Manners {
   readonly pacer: Pacer
   readonly retryPauses: readonly number[]
+  readonly keepPage: KeepPage
 }
 
 export class Tab {
@@ -30,6 +32,8 @@ export class Tab {
   async read(url: string, readySelector: string): Promise<string> {
     await this.open(url)
     await this.settle(readySelector)
-    return this.page.content()
+    const html = await this.page.content()
+    this.manners.keepPage(url, html)
+    return html
   }
 }
