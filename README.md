@@ -29,13 +29,13 @@ Video: https://www.youtube.com/watch?v=xas2CLkJDYg
 Install dependencies
 
 ```sh
-npm install -D
+pnpm install
 ```
 
 Build the project
 
 ```sh
-npm run build
+pnpm build
 ```
 
 ## Claude Desktop Integration
