@@ -45,3 +45,7 @@ export function whereItStopped(refused: readonly string[]): string {
   const paths = [...new Set(refused.map(withoutThePurchase))]
   return paths.length === 0 ? 'nowhere it recognised' : paths.join(', ')
 }
+
+export function isSavingGiftOptions(url: string): boolean {
+  return SAVING_GIFT_OPTIONS.test(pathOf(url))
+}

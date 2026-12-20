@@ -145,6 +145,12 @@ user to do something.
 
 ### Fixed
 
+- `set-gift-options` waits for Amazon's answer to the save itself before it reads the page back.
+  Why: it took the first reply of any kind for the save. Amazon's pages send tracking pings all the time, so the tool moved on and cut the real save off.
+- `set-gift-options` stops with `gift-message-refused` when Amazon's page shows a warning under the message.
+  Why: the page can refuse a message for reasons of its own, and the tool pressed save regardless.
+- A `not-verified` reply from `set-gift-options` says what the page held afterwards and which checkout addresses were refused.
+  Why: the first live failure gave nothing to go on.
 - The gift tools enter checkout by its entry address. They no longer press "Proceed to checkout".
   Why: on amazon.co.uk that button leads to an upsell page first. It was not an allowed address, so the gate refused it and the tools stopped.
 - A `checkout-stop` error names the address that was refused.

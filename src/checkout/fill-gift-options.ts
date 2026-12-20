@@ -1,6 +1,13 @@
-import type { Page } from 'puppeteer'
+import type { HTTPResponse, Page } from 'puppeteer'
 import type { GiftOptions } from '../domain/gift-options.js'
-import { isGiftBoxOf, messageAreaOf, SAVE_GIFT_OPTIONS, wrapBoxOf } from '../pages/gift-options-selectors.js'
+import {
+  isGiftBoxOf,
+  messageAreaOf,
+  SAVE_GIFT_OPTIONS,
+  shownWarningsOf,
+  wrapBoxOf,
+} from '../pages/gift-options-selectors.js'
+import { isSavingGiftOptions } from './checkout-rules.js'
 import { ToolError } from '../tools/tool-error.js'
 import { refuseOffGiftOptions } from './open-gift-options.js'
 
@@ -32,17 +39,28 @@ async function writeMessage(page: Page, shown: GiftOptions, message: string): Pr
   await page.locator(messageAreaOf(shown.index)).fill(message)
 }
 
+async function refuseIfThePageObjects(page: Page, shown: GiftOptions): Promise<void> {
+  const warnings = await page.$$eval(shownWarningsOf(shown.index), shownOnes => shownOnes.map(warning => warning.textContent))
+  const said = warnings.join(' ').replace(/\s+/g, ' ').trim()
+  if (said !== '') throw new ToolError('gift-message-refused', `Amazon's page refused the gift message: ${said}`)
+}
+
 export async function fillGiftOptions(page: Page, shown: GiftOptions, choice: GiftChoice): Promise<void> {
   await tickAsGift(page, shown)
   await writeMessage(page, shown, choice.message)
   await chooseWrap(page, shown, choice.wrap)
+  await refuseIfThePageObjects(page, shown)
+}
+
+function isTheSave(response: HTTPResponse): boolean {
+  return response.request().method() === 'POST' && isSavingGiftOptions(response.url())
 }
 
 export async function saveGiftOptions(page: Page): Promise<void> {
   refuseOffGiftOptions(page)
   const button = await page.$(SAVE_GIFT_OPTIONS)
   if (button === null) throw new ToolError('page-changed', 'The gift options page has no save button the server knows.')
-  const saved = page.waitForResponse(response => response.request().method() === 'POST', { timeout: SAVE_MS })
+  const saved = page.waitForResponse(isTheSave, { timeout: SAVE_MS })
   await button.click()
   await saved.catch(() => undefined)
 }

@@ -32,5 +32,6 @@ export function checkoutRoutes(shop: Shop, onlyAccount: (handler: Handler) => Ha
     }),
     '/checkout/p/gift-options': onlyAccount(saveGiftOptions(shop)),
     '/checkout/p/spc': send(orderReviewPage),
+    '/fake-tracking-ping': done,
   }
 }

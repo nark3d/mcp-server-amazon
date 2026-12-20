@@ -49,6 +49,12 @@ Feature: Set and read gift options
     When a client sets the gift message "For you" without wrap for "B0TESTAAA1"
     Then the call fails with error code "not-verified"
 
+  Scenario: Amazon's page objects to the message
+    Given Amazon's page objects to the gift message
+    When a client sets the gift message "For you" without wrap for "B0TESTAAA1"
+    Then the call fails with error code "gift-message-refused"
+    And the stand-in holds no gift message for "B0TESTAAA1"
+
   Scenario: An item that is not in the basket
     When a client sets the gift message "For you" without wrap for "B0TESTAAA5"
     Then the call fails with error code "not-in-basket"
