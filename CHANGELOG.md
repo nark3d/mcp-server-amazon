@@ -12,6 +12,9 @@ user to do something.
 
 ### Security
 
+- The server's browser refuses every checkout address. A request to one is failed before it leaves, whether it comes from a click, a script or a redirect.
+  Why: "never click Place your order" has to hold when a selector is wrong or a page redirects by itself.
+  See [decision record 6](docs/adr/0006-the-server-may-set-gift-options-and-never-pays.md).
 - `perform-purchase` is deleted. It bought nothing and always answered "Purchase confirmed!".
   Why: an assistant would tell its user an order had been placed when it hadn't.
   See [decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md).
@@ -38,6 +41,8 @@ user to do something.
 
 - The server logs the address it opens pages on when it starts.
   Why: a wrong marketplace in the config should be visible before the first call.
+- `get-product-details` gives the delivery estimate and the fastest delivery estimate the product page shows.
+  Why: an assistant filling a basket for a date, such as Christmas, could not tell whether an item would arrive in time.
 - Every tool says whether it only reads, adds or removes, through MCP tool annotations.
   Why: a client can ask for confirmation before a tool that changes the basket, and could not tell which those were.
 - `pnpm smoke`, a live test the account holder runs by hand against their own basket.

@@ -14,6 +14,8 @@ export type ProductKind =
   | 'protection-plan'
   | 'alternative-button'
   | 'unknown-button'
+  | 'places-order'
+  | 'redirects-to-payment'
   | 'missing'
 
 export type AddOutcome = 'adds' | 'confirms-without-adding' | 'adds-but-never-answers'

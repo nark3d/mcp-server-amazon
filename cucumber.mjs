@@ -5,10 +5,13 @@ const implementedFeatures = [
   'features/search-and-details.feature',
   'features/orders.feature',
   'features/resilience.feature',
+  'features/checkout-stop.feature',
 ]
 
+const oneFeature = process.env.FEATURE
+
 export default {
-  paths: implementedFeatures,
+  paths: oneFeature ? [oneFeature] : implementedFeatures,
   import: ['test/**/*.ts'],
   failFast: true,
   strict: true,
