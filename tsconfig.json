@@ -9,6 +9,6 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true
   },
-  "include": ["src/**/*", "scripts/**/*", "*.ts"],
+  "include": ["src/**/*", "scripts/**/*", "test/**/*", "*.ts"],
   "exclude": ["node_modules", "build"]
 }

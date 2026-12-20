@@ -12,11 +12,9 @@ import tseslint from 'typescript-eslint'
 const legacyFiles = [
   'src/cart.ts',
   'src/config.ts',
-  'src/index.ts',
   'src/orders.ts',
   'src/products.ts',
   'src/utils.ts',
-  'src/amazon.*.test.ts',
 ]
 
 export default tseslint.config(

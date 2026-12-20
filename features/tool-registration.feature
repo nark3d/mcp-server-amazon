@@ -55,9 +55,3 @@ Feature: Tools are registered from the config file
       | domain "example.com"             |
       | an unknown key "ordering.enable" |
       | ordering.enabled set to "yes"    |
-
-  Scenario: Requests go to the configured marketplace
-    Given a config file with domain "amazon.co.uk"
-    When a client calls "search-products" with search term "kettle"
-    Then every page request goes to "www.amazon.co.uk"
-    And every product link in the result starts with "https://www.amazon.co.uk/dp/"

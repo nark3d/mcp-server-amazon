@@ -1,8 +1,7 @@
 import * as cheerio from 'cheerio'
 import fs from 'fs'
-import puppeteer from 'puppeteer'
-import { USE_MOCKS, EXPORT_LIVE_SCRAPING_FOR_MOCKS, getAmazonDomain } from './config.js'
-import { createBrowserAndPage, getTimestamp, throwIfNotLoggedIn } from './utils.js'
+import { USE_MOCKS } from './config.js'
+import { createBrowserAndPage, throwIfNotLoggedIn } from './utils.js'
 
 const __dirname = new URL('.', import.meta.url).pathname
 
@@ -10,15 +9,14 @@ const __dirname = new URL('.', import.meta.url).pathname
 // Get Orders History
 // ##################################
 
-export async function getOrdersHistory() {
+export async function getOrdersHistory(origin: string) {
   let html: string
   if (USE_MOCKS) {
     console.error('[INFO][get-orders-history] Fetching orders history from mocks')
     const mockPath = `${__dirname}/../mocks/getOrdersHistory.html`
     html = fs.readFileSync(mockPath, 'utf-8')
   } else {
-    const domain = getAmazonDomain()
-    const url = `https://www.${domain}/-/en/gp/css/order-history`
+    const url = `${origin}/-/en/gp/css/order-history`
     console.error(`[INFO][get-orders-history] Fetching orders history from ${url}`)
 
     const { browser, page } = await createBrowserAndPage()
@@ -37,17 +35,6 @@ export async function getOrdersHistory() {
         throw new Error(
           '[INFO][get-orders-history] Could not find orders card selector. Ensure you are logged in and the orders history is accessible.'
         )
-      }
-
-      if (EXPORT_LIVE_SCRAPING_FOR_MOCKS) {
-        // Export only the .order-card and .your-orders-content-container content to a mock file
-        const timestamp = getTimestamp()
-        const mockPath = `${__dirname}/../mocks/getOrdersHistory_${timestamp}.html`
-        const orderCardsHtml = await page.$$eval('.order-card, .your-orders-content-container', elements =>
-          elements.map(el => el.outerHTML).join('\n')
-        )
-        fs.writeFileSync(mockPath, orderCardsHtml)
-        console.error(`[INFO][get-orders-history] Exported order cards HTML to ${mockPath}`)
       }
 
       // Get the HTML content after JavaScript execution

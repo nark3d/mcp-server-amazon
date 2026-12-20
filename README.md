@@ -7,7 +7,6 @@ This server allows you to interact with Amazon's services using the MCP (Model C
 - **Product search**: Search for products on Amazon
 - **Product details**: Retrieve detailed information about a specific product on Amazon
 - **Cart management**: Add items or clear your Amazon cart
-- **Ordering**: Place orders (fake for demonstration purposes)
 - **Orders history**: Retrieve your recent Amazon orders details
 
 ## Demo
@@ -37,6 +36,30 @@ Build the project
 ```sh
 pnpm build
 ```
+
+## Configuration
+
+The server reads its settings from `~/.mcp-server-amazon/config.json`. On Windows that is `%USERPROFILE%\.mcp-server-amazon\config.json`. Set `MCP_AMAZON_CONFIG` to keep it somewhere else.
+
+The only setting it must have is the marketplace:
+
+```json
+{ "domain": "amazon.co.uk" }
+```
+
+Without this file the server makes no calls to Amazon and every tool says where to create it. Everything else is off until it is turned on:
+
+```json
+{
+  "domain": "amazon.co.uk",
+  "ordering": { "enabled": false },
+  "basket": { "allowClear": false },
+  "orders": { "enabled": true, "includeDeliveryAddress": false },
+  "diagnostics": { "savePages": false }
+}
+```
+
+`basket.allowClear` adds the `clear-cart` tool. `orders.enabled` set to `false` takes `get-orders-history` away. `ordering.enabled` does nothing yet: there is no purchase tool, and [decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md) says why.
 
 ## Claude Desktop Integration
 
