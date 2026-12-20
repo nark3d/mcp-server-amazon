@@ -36,8 +36,7 @@ Then(/^the tool "([^"]+)" is (listed|not listed)$/, function (this: AmazonWorld,
 
 Then('calling {string} fails with an unknown-tool error', async function (this: AmazonWorld, tool: string) {
   await this.callTool(tool, {})
-  assert.equal(this.outcome?.kind, 'rejected')
-  assert.match(this.outcome.message, new RegExp(`Tool ${tool} not found`))
+  assert.match(errorText(this), new RegExp(`Tool ${tool} not found`))
 })
 
 Then('the server log says ordering is enabled in config but not built', async function (this: AmazonWorld) {
