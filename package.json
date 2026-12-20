@@ -6,8 +6,12 @@
   "main": "./build/index.js",
   "type": "module",
   "scripts": {
-    "build": "tsc && chmod -R 755 ./build",
-    "clean": "rm mocks/*_202*"
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "tsx scripts/clean.ts",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:changelog": "tsx scripts/check-changelog.ts"
   },
   "files": [
     "build"
@@ -19,7 +23,21 @@
     "zod": "^3.25.67"
   },
   "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@types/node": "^22.10.0",
-    "typescript": "^5.7.2"
+    "@vitest/eslint-plugin": "^1.6.28",
+    "eslint": "^10.17.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import-x": "^4.20.4",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-unicorn": "^81.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": ">=20"
   }
 }
