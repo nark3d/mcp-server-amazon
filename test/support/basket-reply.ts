@@ -29,6 +29,10 @@ function asReplyItem(held: BasketLine): ReplyItem {
   return { asin: held.asin, title: held.title, price: pounds(held.price), quantity: held.quantity }
 }
 
+function whatTheStandInHolds({ asin, title, price, quantity }: ReplyItem): ReplyItem {
+  return { asin, title, price, quantity }
+}
+
 export function basketReply(world: AmazonWorld): BasketReply {
   return replyOf(world) as BasketReply
 }
@@ -42,7 +46,7 @@ export function assertReplySaysEmpty(world: AmazonWorld): void {
 export function assertReplyIsTheBasket(world: AmazonWorld): void {
   const { basket } = world.fakeAmazon.shop
   if (basket.length === 0) assertReplySaysEmpty(world)
-  else assert.deepEqual(basketReply(world).items, basket.map(asReplyItem))
+  else assert.deepEqual(basketReply(world).items.map(whatTheStandInHolds), basket.map(asReplyItem))
 }
 
 export function replyItem(world: AmazonWorld, asin: string): ReplyItem {
