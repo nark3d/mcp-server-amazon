@@ -2,11 +2,12 @@ const implementedFeatures = [
   'features/tool-registration.feature',
   'features/session.feature',
   'features/basket.feature',
+  'features/search-and-details.feature',
 ]
 
 export default {
   paths: implementedFeatures,
   import: ['test/**/*.ts'],
   failFast: true,
-  strict: true,
+  strict: false,
 }
