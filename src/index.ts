@@ -6,13 +6,14 @@ import { sessionSettings } from './browser/session-settings.js'
 import { BrowserSession } from './browser/session.js'
 import { configPath } from './config/config-path.js'
 import { loadConfig } from './config/load-config.js'
+import { serverVersion } from './server-version.js'
 import { orderingNotice } from './tools/ordering-notice.js'
 import { registerTools } from './tools/register-tools.js'
 import { siteFor } from './tools/site.js'
 
 const configResult = loadConfig(configPath(process.env, homedir()))
 const session = new BrowserSession(sessionSettings(process.env, homedir()))
-const server = new McpServer({ name: 'amazon', version: '1.0.0' })
+const server = new McpServer({ name: 'amazon', version: serverVersion() })
 registerTools(server, siteFor(configResult, process.env, session))
 
 const notice = orderingNotice(configResult)

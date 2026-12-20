@@ -69,6 +69,8 @@ user to do something.
 
 ### Changed
 
+- The MCP SDK is upgraded from 1.13.0 to 1.32.3 and the server reports the version in `package.json`.
+  Why: the SDK was nineteen releases behind and the server always said it was 1.0.0.
 - The tools read pages with the new extractors. The original `cart.ts`, `orders.ts` and `products.ts` are deleted.
   Why: everything under Fixed below was written but not yet in use.
 - `add-to-cart`, `remove-from-cart` and `clear-cart` decide what happened by reading the basket before and after.
