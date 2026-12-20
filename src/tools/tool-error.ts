@@ -9,6 +9,8 @@ export type ToolErrorCode =
   | 'not-verified'
   | 'not-in-basket'
   | 'page-changed'
+  | 'no-gift-option'
+  | 'checkout-stop'
 
 export class ToolError extends Error {
   constructor(

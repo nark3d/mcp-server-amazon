@@ -43,6 +43,9 @@ user to do something.
 
 ### Added
 
+- `mark-as-gift` ticks or unticks "This will be a gift" for one basket item. It is there only when `basket.allowGiftOptions` is `true`.
+  Why: a basket of presents had to be marked by hand, one tick at a time.
+  The tick is checked by reading the basket before and after, and the reply says where to see it.
 - Each basket item carries what the basket page shows beside it: the delivery line with its latest arrival date, the variant lines such as "Scent Name" and whether "This will be a gift" is ticked.
   Why: an assistant checking a basket of presents had to open every product again to see which scent was chosen and when it would arrive.
 - `get-product-details` gives the brand, the selected variants and Amazon's note about arriving before Christmas.

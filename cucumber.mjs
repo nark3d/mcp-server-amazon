@@ -6,6 +6,7 @@ const implementedFeatures = [
   'features/orders.feature',
   'features/resilience.feature',
   'features/checkout-stop.feature',
+  'features/gifts.feature',
 ]
 
 const oneFeature = process.env.FEATURE

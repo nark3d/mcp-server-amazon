@@ -69,7 +69,7 @@ are refused. Everything else has a safe default:
 {
   "domain": "amazon.co.uk",
   "ordering": { "enabled": false },
-  "basket": { "allowClear": false },
+  "basket": { "allowClear": false, "allowGiftOptions": false },
   "orders": { "enabled": true, "includeDeliveryAddress": false },
   "pacing": { "minGapSeconds": 3, "maxPagesPerHour": 60 }
 }
@@ -79,6 +79,7 @@ are refused. Everything else has a safe default:
 | --- | --- |
 | `ordering.enabled` | Nothing yet. There is no purchase tool. [Decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md) says why |
 | `basket.allowClear` | Adds the `clear-cart` tool |
+| `basket.allowGiftOptions` | Adds the `mark-as-gift` tool |
 | `orders.enabled` | Set to `false` to take `get-orders-history` away |
 | `orders.includeDeliveryAddress` | Adds the delivery name and address to each order |
 | `pacing.minGapSeconds` | Seconds between pages, from 1 to 60 |
@@ -131,6 +132,7 @@ Restart the assistant afterwards. Any other MCP client that can start a stdio se
 | `add-to-cart` | Adds 1 to 10 of an ASIN and reports the quantity the basket then holds |
 | `remove-from-cart` | Removes one ASIN and leaves the rest alone |
 | `clear-cart` | Empties the basket. Only there when `basket.allowClear` is `true` |
+| `mark-as-gift` | Ticks or unticks "This will be a gift" for one ASIN. Only there when `basket.allowGiftOptions` is `true` |
 | `get-orders-history` | Recent orders |
 
 A failed call is an MCP error that starts with a code, such as `[signed-out]`, `[robot-check]`,

@@ -6,6 +6,7 @@ import { registerGetCartContent } from './get-cart-content-tool.js'
 import { registerGetOrdersHistory } from './get-orders-history-tool.js'
 import { registerGetProductDetails } from './get-product-details-tool.js'
 import { guardFor, type Guard } from './guard.js'
+import { registerMarkAsGift } from './mark-as-gift-tool.js'
 import { registerRemoveFromCart } from './remove-from-cart-tool.js'
 import { registerSearchProducts } from './search-products-tool.js'
 import type { SiteResult } from './site.js'
@@ -19,6 +20,7 @@ const REGISTRARS: Readonly<Record<ToolName, Registrar>> = {
   'add-to-cart': registerAddToCart,
   'remove-from-cart': registerRemoveFromCart,
   'clear-cart': registerClearCart,
+  'mark-as-gift': registerMarkAsGift,
   'get-orders-history': registerGetOrdersHistory,
 }
 

@@ -6,6 +6,7 @@ type Switch = (switches: ToolSwitches) => boolean
 
 const always: Switch = () => true
 const whenClearIsAllowed: Switch = switches => switches.basket.allowClear
+const whenGiftOptionsAreAllowed: Switch = switches => switches.basket.allowGiftOptions
 const whenOrdersAreOn: Switch = switches => switches.orders.enabled
 
 const TOOL_SWITCHES = [
@@ -15,13 +16,14 @@ const TOOL_SWITCHES = [
   ['add-to-cart', always],
   ['remove-from-cart', always],
   ['clear-cart', whenClearIsAllowed],
+  ['mark-as-gift', whenGiftOptionsAreAllowed],
   ['get-orders-history', whenOrdersAreOn],
 ] as const satisfies readonly (readonly [string, Switch])[]
 
 export type ToolName = (typeof TOOL_SWITCHES)[number][0]
 
 export const SAFE_SWITCHES: ToolSwitches = {
-  basket: { allowClear: false },
+  basket: { allowClear: false, allowGiftOptions: false },
   orders: { enabled: true, includeDeliveryAddress: false },
 }
 
