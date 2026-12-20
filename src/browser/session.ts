@@ -55,7 +55,7 @@ export class BrowserSession {
     const page = await this.browser.newPage()
     page.setDefaultTimeout(PAGE_TIMEOUT_MS)
     await identify(page, this.browser)
-    await blockCheckout(page, 'none')
+    await blockCheckout(page)
     return page
   }
 

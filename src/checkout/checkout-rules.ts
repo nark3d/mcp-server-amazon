@@ -1,0 +1,34 @@
+export type CheckoutAccess = 'none' | 'gift-options'
+
+export const CHECKOUT_AREA = ['*/gp/buy/*', '*/checkout/*'] as const
+
+const PURCHASE = /^\/checkout\/p\/(p-[\d-]+)\//
+const GIFT_OPTIONS_PAGE = /^\/checkout\/p\/p-[\d-]+\/gift$/
+const SAVING_GIFT_OPTIONS = /^\/checkout\/p\/p-[\d-]+\/gift-options$/
+const WAY_IN_FROM_THE_BASKET = /^\/checkout\/entry\/cart$/
+
+const OPEN_TO: Readonly<Record<CheckoutAccess, readonly RegExp[]>> = {
+  none: [],
+  'gift-options': [WAY_IN_FROM_THE_BASKET, GIFT_OPTIONS_PAGE, SAVING_GIFT_OPTIONS],
+}
+
+function pathOf(url: string): string {
+  return URL.canParse(url) ? new URL(url).pathname : ''
+}
+
+export function mayPass(url: string, access: CheckoutAccess): boolean {
+  const path = pathOf(url)
+  return OPEN_TO[access].some(allowed => allowed.test(path))
+}
+
+export function isGiftOptionsPage(url: string): boolean {
+  return GIFT_OPTIONS_PAGE.test(pathOf(url))
+}
+
+export function purchaseIn(url: string): string | undefined {
+  return PURCHASE.exec(pathOf(url))?.[1]
+}
+
+export function giftOptionsUrl(origin: string, purchase: string): string {
+  return `${origin}/checkout/p/${purchase}/gift?pipelineType=Chewbacca&referrer=gift`
+}

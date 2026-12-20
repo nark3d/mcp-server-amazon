@@ -1,3 +1,4 @@
+import { keepGiftOptions } from './gift-state.js'
 export interface BasketLine {
   readonly asin: string
   readonly title: string
@@ -17,6 +18,15 @@ export type ProductKind =
   | 'places-order'
   | 'redirects-to-payment'
   | 'missing'
+
+export type CheckoutLanding = 'gift-options' | 'payment' | 'unknown'
+
+export interface SavedGiftOptions {
+  readonly asin: string
+  readonly isGift: boolean
+  readonly message: string
+  readonly wrap: boolean
+}
 
 export type AddOutcome = 'adds' | 'confirms-without-adding' | 'adds-but-never-answers'
 
@@ -46,6 +56,11 @@ export class Shop {
   ignoresGiftTick = false
   readonly gifts = new Set<string>()
   readonly withoutGiftBox = new Set<string>()
+  readonly giftMessages = new Map<string, string>()
+  readonly wraps = new Set<string>()
+  readonly withoutWrap = new Set<string>()
+  keepsGiftOptions = true
+  checkoutLanding: CheckoutLanding = 'gift-options'
   readonly products = new Map<string, FakeProduct>()
   readonly addOutcomes = new Map<string, AddOutcome>()
   readonly limits = new Map<string, number>()
@@ -78,6 +93,10 @@ export class Shop {
     if (this.ignoresGiftTick) return
     if (isGift) this.gifts.add(asin)
     else this.gifts.delete(asin)
+  }
+
+  saveGiftOptions(saved: readonly SavedGiftOptions[]): void {
+    keepGiftOptions(this, saved)
   }
 
   remove(asin: string): void {

@@ -20,7 +20,7 @@ const UNASKED_BROWSER_REQUESTS = new Set(['/favicon.ico'])
 const INTERNAL = '/fake-'
 
 function routeOf(url: URL): string {
-  return url.pathname.replace(/^\/dp\/.*/, '/dp')
+  return url.pathname.replace(/^\/dp\/.*/, '/dp').replace(/^\/checkout\/p\/[^/]+\//, '/checkout/p/')
 }
 
 export class FakeAmazon {

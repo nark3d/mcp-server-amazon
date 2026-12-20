@@ -1,6 +1,7 @@
 import { basketPage } from './basket-page.js'
+import { checkoutRoutes } from './checkout-routes.js'
 import type { Faults } from './faults.js'
-import { done, notFound, parameter, send, sendJson, type Handler, type Routes } from './http.js'
+import { done, parameter, send, sendJson, type Handler, type Routes } from './http.js'
 import { noSuchProductPage, productPage } from './product-page.js'
 import { COVER_ASIN, type Shop } from './shop.js'
 
@@ -63,7 +64,7 @@ export function shopRoutes(shop: Shop, faults: Faults, onlyAccount: (handler: Ha
       send(basketPage(shop, faults.basketShowsItemsAfterMs))(visit)
     }),
     '/dp': product(shop),
-    '/checkout/entry/cart': notFound,
+    ...checkoutRoutes(shop, onlyAccount),
     ...clickRoutes(shop),
   }
 }

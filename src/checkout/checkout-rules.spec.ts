@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest'
+import { giftOptionsUrl, isGiftOptionsPage, mayPass, purchaseIn } from './checkout-rules.js'
+
+const SITE = 'https://www.amazon.co.uk'
+const PURCHASE = 'p-000-0000000-0000001'
+
+const GIFT_OPTIONS = [
+  `${SITE}/checkout/entry/cart?proceedToCheckout=1`,
+  `${SITE}/checkout/p/${PURCHASE}/gift?pipelineType=Chewbacca&referrer=gift`,
+  `${SITE}/checkout/p/${PURCHASE}/gift-options?pipelineType=Chewbacca`,
+]
+
+const EVERYTHING_ELSE_IN_CHECKOUT = [
+  `${SITE}/checkout/p/${PURCHASE}/spc`,
+  `${SITE}/checkout/p/${PURCHASE}/pay`,
+  `${SITE}/checkout/p/${PURCHASE}/address`,
+  `${SITE}/checkout/p/${PURCHASE}/spc/place-order`,
+  `${SITE}/checkout/p/${PURCHASE}/gift/../spc`,
+  `${SITE}/checkout/p/${PURCHASE}/gifted`,
+  `${SITE}/checkout/entry/buynow?asin=B0TESTAAA1`,
+  `${SITE}/checkout/turbo-initiate`,
+  `${SITE}/gp/buy/spc/handlers/static-submit-decoupled.html`,
+  `${SITE}/gp/buy/payselect/handlers/display.html`,
+  `${SITE}/gp/buy/gift/handlers/display.html`,
+  'not a url',
+]
+
+describe('mayPass', () => {
+  it.each([...GIFT_OPTIONS, ...EVERYTHING_ELSE_IN_CHECKOUT])('with no checkout access, refuses %s', url => {
+    expect(mayPass(url, 'none')).toBe(false)
+  })
+
+  it.each(GIFT_OPTIONS)('with gift options access, lets %s through', url => {
+    expect(mayPass(url, 'gift-options')).toBe(true)
+  })
+
+  it.each(EVERYTHING_ELSE_IN_CHECKOUT)('with gift options access, still refuses %s', url => {
+    expect(mayPass(url, 'gift-options')).toBe(false)
+  })
+})
+
+describe('isGiftOptionsPage', () => {
+  it('is true only for the page the gift options are shown on', () => {
+    expect(isGiftOptionsPage(`${SITE}/checkout/p/${PURCHASE}/gift?referrer=gift`)).toBe(true)
+    expect(isGiftOptionsPage(`${SITE}/checkout/p/${PURCHASE}/spc`)).toBe(false)
+    expect(isGiftOptionsPage(`${SITE}/gp/cart/view.html`)).toBe(false)
+  })
+})
+
+describe('purchaseIn', () => {
+  it('finds the purchase in a checkout address', () => {
+    expect(purchaseIn(`${SITE}/checkout/p/${PURCHASE}/spc?x=1`)).toBe(PURCHASE)
+  })
+
+  it('finds none anywhere else', () => {
+    expect(purchaseIn(`${SITE}/gp/cart/view.html`)).toBeUndefined()
+  })
+})
+
+describe('giftOptionsUrl', () => {
+  it('is the gift options page of that purchase', () => {
+    expect(isGiftOptionsPage(giftOptionsUrl(SITE, PURCHASE))).toBe(true)
+  })
+})

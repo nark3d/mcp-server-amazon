@@ -40,6 +40,10 @@ it or challenge the account. Whether to run it is a decision for whoever install
 
 The server never solves a robot check. When Amazon shows one, the tool stops and says so.
 
+The server never pays. Its browser refuses every checkout address. With `basket.allowGiftOptions` on, the gift
+tools may open the gift options step of checkout, and the payment and order pages stay refused.
+[Decision record 6](docs/adr/0006-the-server-may-set-gift-options-and-never-pays.md) says how.
+
 ## Install
 
 Node 20 or later and [pnpm](https://pnpm.io) are needed.
@@ -79,7 +83,7 @@ are refused. Everything else has a safe default:
 | --- | --- |
 | `ordering.enabled` | Nothing yet. There is no purchase tool. [Decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md) says why |
 | `basket.allowClear` | Adds the `clear-cart` tool |
-| `basket.allowGiftOptions` | Adds the `mark-as-gift` tool |
+| `basket.allowGiftOptions` | Adds the `mark-as-gift`, `set-gift-options` and `get-gift-options` tools |
 | `orders.enabled` | Set to `false` to take `get-orders-history` away |
 | `orders.includeDeliveryAddress` | Adds the delivery name and address to each order |
 | `pacing.minGapSeconds` | Seconds between pages, from 1 to 60 |
@@ -133,6 +137,8 @@ Restart the assistant afterwards. Any other MCP client that can start a stdio se
 | `remove-from-cart` | Removes one ASIN and leaves the rest alone |
 | `clear-cart` | Empties the basket. Only there when `basket.allowClear` is `true` |
 | `mark-as-gift` | Ticks or unticks "This will be a gift" for one ASIN. Only there when `basket.allowGiftOptions` is `true` |
+| `set-gift-options` | Sets the gift message and gift wrap for one ASIN, saves and stops. Same switch |
+| `get-gift-options` | Reads the gift flag, message and wrap Amazon holds for each basket item. Same switch |
 | `get-orders-history` | Recent orders |
 
 A failed call is an MCP error that starts with a code, such as `[signed-out]`, `[robot-check]`,
