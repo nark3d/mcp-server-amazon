@@ -10,4 +10,6 @@ export interface Product {
   readonly availability: Availability
   readonly rating: number | null
   readonly reviewCount: number | null
+  readonly delivery: string | null
+  readonly fastestDelivery: string | null
 }

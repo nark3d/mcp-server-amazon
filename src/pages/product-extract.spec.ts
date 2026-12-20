@@ -18,6 +18,8 @@ describe('extractProduct', () => {
       availability: 'available',
       rating: 4.5,
       reviewCount: 1234,
+      delivery: 'Saturday, 27 December',
+      fastestDelivery: 'Tomorrow, 21 December',
     })
     expect(fallbacks).toEqual([])
   })
@@ -31,6 +33,8 @@ describe('extractProduct', () => {
       availability: 'unavailable',
       rating: null,
       reviewCount: null,
+      delivery: null,
+      fastestDelivery: null,
     })
   })
 
@@ -49,7 +53,9 @@ describe('extractProduct', () => {
       { field: 'price', selector: '#corePrice_feature_div .a-offscreen' },
       { field: 'rating', selector: '#acrPopover@title' },
       { field: 'review count', selector: '#acrCustomerReviewText' },
+      { field: 'delivery', selector: '#deliveryBlockMessage' },
     ])
+    expect(value).toMatchObject({ delivery: 'FREE delivery Saturday, 27 December', fastestDelivery: null })
   })
 
   it('reads a price that the browser has left in parts', () => {

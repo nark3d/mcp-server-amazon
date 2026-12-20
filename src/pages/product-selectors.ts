@@ -30,4 +30,22 @@ export const productReviewCount: ValueField = {
   sources: [attribute('#acrCustomerReviewLink span', 'aria-label'), text('#acrCustomerReviewText')],
 }
 
+const PRIMARY_DELIVERY = '#mir-layout-DELIVERY_BLOCK-slot-PRIMARY_DELIVERY_MESSAGE_LARGE'
+const FASTEST_DELIVERY = '#mir-layout-DELIVERY_BLOCK-slot-SECONDARY_DELIVERY_MESSAGE_LARGE'
+const DELIVERY_TIME = 'data-csa-c-delivery-time'
+
+export const productDelivery: ValueField = {
+  name: 'delivery',
+  sources: [
+    attribute(`${PRIMARY_DELIVERY} [${DELIVERY_TIME}]`, DELIVERY_TIME),
+    text(PRIMARY_DELIVERY),
+    text('#deliveryBlockMessage'),
+  ],
+}
+
+export const productFastestDelivery: ValueField = {
+  name: 'fastest delivery',
+  sources: [attribute(`${FASTEST_DELIVERY} [${DELIVERY_TIME}]`, DELIVERY_TIME), text(FASTEST_DELIVERY)],
+}
+
 export const OUT_OF_STOCK_MARKER = '#outOfStock'

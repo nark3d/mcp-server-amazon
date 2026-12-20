@@ -34,6 +34,8 @@ user to do something.
 
 ### Added
 
+- `get-product-details` gives the delivery estimate and the fastest delivery estimate the product page shows.
+  Why: an assistant filling a basket for a date, such as Christmas, could not tell whether an item would arrive in time.
 - Every tool says whether it only reads, adds or removes, through MCP tool annotations.
   Why: a client can ask for confirmation before a tool that changes the basket, and could not tell which those were.
 - `pnpm smoke`, a live test the account holder runs by hand against their own basket.
