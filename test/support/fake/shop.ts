@@ -60,6 +60,7 @@ export class Shop {
   readonly wraps = new Set<string>()
   readonly withoutWrap = new Set<string>()
   keepsGiftOptions = true
+  forgetsGiftMessagesOnEntry = false
   objectsToGiftMessages = false
   checkoutLanding: CheckoutLanding = 'gift-options'
   readonly products = new Map<string, FakeProduct>()
