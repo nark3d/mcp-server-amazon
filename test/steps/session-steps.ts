@@ -40,12 +40,13 @@ function pathsSeen(world: AmazonWorld): string[] {
   return world.fakeAmazon.requests.map(request => request.path)
 }
 
-const BASKET_READ_PART_WAY_THROUGH_ADDING = ['/gp/product', '/gp/cart/view.html', '/fake-add-to-basket']
+const ADDING = ['/gp/cart/view.html', '/dp', '/fake-add-to-basket', '/gp/cart/view.html']
+const READING = ['/gp/cart/view.html']
+const ONE_CALL_THEN_THE_OTHER = [[...ADDING, ...READING].join(' '), [...READING, ...ADDING].join(' ')]
 
 function assertBasketWasNotReadPartWayThroughAdding(world: AmazonWorld): void {
-  const paths = pathsSeen(world).filter(path => BASKET_READ_PART_WAY_THROUGH_ADDING.includes(path))
-  assert.equal(paths.length, 3, `the requests arrived as: ${paths.join(', ')}`)
-  assert.notDeepEqual(paths, BASKET_READ_PART_WAY_THROUGH_ADDING)
+  const paths = pathsSeen(world).filter(path => ADDING.includes(path))
+  assert.ok(ONE_CALL_THEN_THE_OTHER.includes(paths.join(' ')), `the requests arrived as: ${paths.join(', ')}`)
 }
 
 Before(function (this: AmazonWorld) {

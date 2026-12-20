@@ -11,6 +11,13 @@ export const configSchema = z
     ordering: z.object({ enabled: off }).strict().default({}),
     basket: z.object({ allowClear: off }).strict().default({}),
     orders: z.object({ enabled: on, includeDeliveryAddress: off }).strict().default({}),
+    pacing: z
+      .object({
+        minGapSeconds: z.number().min(1).max(60).default(3),
+        maxPagesPerHour: z.number().int().min(1).max(240).default(60),
+      })
+      .strict()
+      .default({}),
     diagnostics: z.object({ savePages: off }).strict().default({}),
   })
   .strict()

@@ -1,16 +1,16 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { clearCart } from '../cart.js'
+import { clearBasket } from '../basket/clear-basket.js'
 import type { Guard } from './guard.js'
-import { textResult } from './tool-result.js'
+import { jsonResult } from './tool-result.js'
 
 const description =
   'Remove every item from the Amazon basket, including items the user added themselves. ' +
-  'Always ask the user to confirm before running this tool.'
+  'Saved-for-later items are left alone. Always ask the user to confirm before running this tool.'
 
 export function registerClearCart(server: McpServer, guard: Guard): void {
   const run = guard(async (_: unknown, site) => {
-    const outcome = await clearCart(site.origin)
-    return textResult(outcome.message)
+    const removed = await site.browser.use(tab => clearBasket(tab, site))
+    return jsonResult({ basketIsEmpty: true, removed })
   })
   server.registerTool('clear-cart', { description }, run)
 }

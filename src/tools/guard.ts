@@ -1,14 +1,7 @@
-import { amazonOrigin } from '../config/amazon-origin.js'
-import type { Config, ConfigResult } from '../config/config-schema.js'
+import { DomainError } from '../domain/domain-error.js'
+import type { Site, SiteResult } from './site.js'
 import { ToolError } from './tool-error.js'
 import { errorResult, type ToolResult } from './tool-result.js'
-
-type Environment = Readonly<Record<string, string | undefined>>
-
-export interface Site {
-  readonly config: Config
-  readonly origin: string
-}
 
 export type ToolRun<Args> = (args: Args, site: Site) => Promise<ToolResult>
 export type Guard = <Args>(run: ToolRun<Args>) => (args: Args) => Promise<ToolResult>
@@ -18,14 +11,12 @@ function messageOf(error: unknown): string {
 }
 
 function codeOf(error: unknown): string {
-  return error instanceof ToolError ? error.code : 'failed'
+  return error instanceof ToolError || error instanceof DomainError ? error.code : 'failed'
 }
 
-export function guardFor(configResult: ConfigResult, environment: Environment): Guard {
+export function guardFor(siteResult: SiteResult): Guard {
   return run => async args => {
-    if (!configResult.ok) return errorResult('not-configured', configResult.problem)
-    const { config } = configResult
-    const site = { config, origin: amazonOrigin(config.domain, environment) }
-    return run(args, site).catch((error: unknown) => errorResult(codeOf(error), messageOf(error)))
+    if (!siteResult.ok) return errorResult('not-configured', siteResult.problem)
+    return run(args, siteResult.site).catch((error: unknown) => errorResult(codeOf(error), messageOf(error)))
   }
 }

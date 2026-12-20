@@ -10,6 +10,7 @@ describe('parseConfig', () => {
         ordering: { enabled: false },
         basket: { allowClear: false },
         orders: { enabled: true, includeDeliveryAddress: false },
+        pacing: { minGapSeconds: 3, maxPagesPerHour: 60 },
         diagnostics: { savePages: false },
       },
     })
@@ -33,6 +34,11 @@ describe('parseConfig', () => {
       name: 'a switch that is not true or false',
       input: { domain: 'amazon.co.uk', ordering: { enabled: 'yes' } },
       setting: 'ordering.enabled',
+    },
+    {
+      name: 'a gap shorter than a second',
+      input: { domain: 'amazon.co.uk', pacing: { minGapSeconds: 0 } },
+      setting: 'pacing.minGapSeconds',
     },
     { name: 'an unknown top-level key', input: { domain: 'amazon.co.uk', orderin: {} }, setting: 'orderin' },
   ])('refuses $name and names the setting', ({ input, setting }) => {
