@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { isSavingGiftOptions } from './checkout-rules.js'
 import { checkoutEntryUrl, giftOptionsUrl, isGiftOptionsPage, mayPass, purchaseIn, whereItStopped } from './checkout-rules.js'
 
 const SITE = 'https://www.amazon.co.uk'
@@ -84,4 +85,17 @@ describe('whereItStopped', () => {
   it('says so when nothing was refused', () => {
     expect(whereItStopped([])).toBe('nowhere it recognised')
   })
+})
+
+describe('isSavingGiftOptions', () => {
+  it('is true for the address the gift options page saves to', () => {
+    expect(isSavingGiftOptions(`${SITE}/checkout/p/${PURCHASE}/gift-options?pipelineType=Chewbacca`)).toBe(true)
+  })
+
+  it.each([`${SITE}/checkout/p/${PURCHASE}/gift`, 'https://unagi.amazon.co.uk/1/events/com.amazon.csm', `${SITE}/gp/cart/view.html`])(
+    'is false for %s',
+    url => {
+      expect(isSavingGiftOptions(url)).toBe(false)
+    },
+  )
 })

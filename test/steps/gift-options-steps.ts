@@ -42,6 +42,10 @@ Given('checkout opens on a page the server does not know', function (this: Amazo
   this.fakeAmazon.shop.checkoutLanding = 'unknown'
 })
 
+Given("Amazon's page objects to the gift message", function (this: AmazonWorld) {
+  this.fakeAmazon.shop.objectsToGiftMessages = true
+})
+
 Given('Amazon does not keep gift options', function (this: AmazonWorld) {
   this.fakeAmazon.shop.keepsGiftOptions = false
 })

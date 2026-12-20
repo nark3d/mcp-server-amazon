@@ -28,3 +28,7 @@ export function messageAreaOf(index: number): string {
 export function wrapBoxOf(index: number): string {
   return `#gift-wrap-checkbox-${String(index)}`
 }
+
+export function shownWarningsOf(index: number): string {
+  return `[id^="message-"][id$="-warning-${String(index)}"]:not(.aok-hidden)`
+}

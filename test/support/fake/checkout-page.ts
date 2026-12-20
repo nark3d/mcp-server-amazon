@@ -2,6 +2,10 @@ import { insideScript, page, SIGNED_IN_GREETING } from './layout.js'
 import type { BasketLine, Shop } from './shop.js'
 
 const SAVE_SCRIPT = `
+  document.addEventListener('input', event => {
+    const index = event.target.id.replace('message-area-', '')
+    if (OBJECTS) document.getElementById('message-length-warning-' + index)?.classList.remove('aok-hidden')
+  })
   const item = index => document.getElementById('item-' + index)
   const ticked = id => document.getElementById(id)?.checked === true
   const optionsOf = index => ({
@@ -12,6 +16,8 @@ const SAVE_SCRIPT = `
   })
   document.querySelector('#checkout-primary-continue-button-id input').addEventListener('click', async () => {
     const saved = JSON.stringify(Array.from({ length: COUNT }, (_, index) => optionsOf(index)))
+    fetch('/fake-tracking-ping', { method: 'POST' })
+    await new Promise(resolve => setTimeout(resolve, 600))
     await fetch(BASE + '/gift-options?saved=' + encodeURIComponent(saved), { method: 'POST' })
     location.href = BASE + '/spc'
   })
@@ -30,6 +36,7 @@ function optionsBox(held: BasketLine, index: number, shop: Shop): string {
   return `<div id="gift-options-box-${String(index)}" class="a-section">
     <textarea maxlength="240" id="message-area-${String(index)}" rows="4" name="message.${String(index)}">${message}</textarea>
     <input type="text" value="Test Person" id="gift-message-sender-input-${String(index)}" name="senderName.${String(index)}">
+    <div id="message-length-warning-${String(index)}" class="a-section aok-hidden">Message and sender name are too long</div>
     ${wrapBox(held, index, shop)}</div>`
 }
 
@@ -49,7 +56,7 @@ export function inCheckoutOrder(shop: Shop): BasketLine[] {
 export function giftOptionsPage(shop: Shop, base: string): string {
   const items = inCheckoutOrder(shop)
   const rows = items.map((held, index) => giftItem(held, index, shop)).join('')
-  const settings = `const BASE = ${insideScript(base)}; const COUNT = ${String(items.length)};`
+  const settings = `const BASE = ${insideScript(base)}; const COUNT = ${String(items.length)}; const OBJECTS = ${String(shop.objectsToGiftMessages)};`
   return page(`${SIGNED_IN_GREETING}<h2>Choose gift options</h2>
     <div id="checkout-gift-options-panel"><form id="main-continue-form" onsubmit="return false">${rows}</form>
     <span id="checkout-primary-continue-button-id"><input class="a-button-input" type="submit"><span>Save gift options</span></span></div>

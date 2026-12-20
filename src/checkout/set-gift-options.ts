@@ -6,6 +6,7 @@ import type { GiftOptions } from '../domain/gift-options.js'
 import type { Site } from '../tools/site.js'
 import { ToolError } from '../tools/tool-error.js'
 import { gateOf } from './block-checkout.js'
+import { whereItStopped } from './checkout-rules.js'
 import { fillGiftOptions, saveGiftOptions, type GiftChoice } from './fill-gift-options.js'
 import { giftOptionsFor } from './match-gift-item.js'
 import { openGiftOptions } from './open-gift-options.js'
@@ -28,8 +29,14 @@ function isKept(saved: GiftOptions, request: GiftRequest): boolean {
   return checks.every(Boolean)
 }
 
-function refuseIfNotKept(saved: GiftOptions, request: GiftRequest): void {
-  if (!isKept(saved, request)) throw new ToolError('not-verified', `Amazon did not keep the gift options for ${request.asin}.`)
+function whatWasSeen(saved: GiftOptions, refused: readonly string[]): string {
+  const held = saved.message === null ? 'no message' : `the message "${saved.message}"`
+  return `After saving, the gift options page held ${held}. Checkout addresses refused on the way: ${whereItStopped(refused)}.`
+}
+
+function refuseIfNotKept(saved: GiftOptions, request: GiftRequest, refused: readonly string[]): void {
+  if (isKept(saved, request)) return
+  throw new ToolError('not-verified', `Amazon did not keep the gift options for ${request.asin}. ${whatWasSeen(saved, refused)}`)
 }
 
 export function itemIn(basket: Basket, asin: Asin): BasketItem {
@@ -44,7 +51,7 @@ async function setInCheckout(tab: Tab, site: Site, request: GiftRequest): Promis
   await fillGiftOptions(tab.page, giftOptionsFor(await giftOptionsShown(tab, site), item), request)
   await saveGiftOptions(tab.page)
   const saved = giftOptionsFor(await reopenedGiftOptions(tab, site, url), item)
-  refuseIfNotKept(saved, request)
+  refuseIfNotKept(saved, request, gateOf(tab.page).refused)
   return saved
 }
 
