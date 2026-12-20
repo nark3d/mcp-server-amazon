@@ -3,7 +3,7 @@ import { Then, When, type DataTable } from '@cucumber/cucumber'
 import { eventually } from '../support/eventually.js'
 import type { AmazonWorld } from '../support/world.js'
 
-function errorText(world: AmazonWorld): string {
+export function errorText(world: AmazonWorld): string {
   const { outcome } = world
   assert.ok(outcome?.kind === 'result', 'the call was expected to return a tool result')
   assert.equal(outcome.result.isError, true, 'the tool result should be flagged as an error')
@@ -51,6 +51,10 @@ Then('the call fails with an error naming the config file path to create', funct
 
 Then('the call fails with an error naming the invalid setting', function (this: AmazonWorld) {
   assert.match(errorText(this), /^\[not-configured\] Invalid setting in the config file\. "/)
+})
+
+Then('the call fails with error code {string}', function (this: AmazonWorld, code: string) {
+  assert.ok(errorText(this).startsWith(`[${code}] `), `the error was: ${errorText(this)}`)
 })
 
 Then('no request is made to Amazon', function (this: AmazonWorld) {

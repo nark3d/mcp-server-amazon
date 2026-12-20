@@ -37,17 +37,15 @@ npm run clean
 
 ### Authentication
 
-The server requires Amazon cookies for authentication:
-1. Export cookies from browser using a cookie export extension
-2. Save to `amazonCookies.json` in project root
-3. Format: Array of cookie objects with standard properties
+The session lives in a browser profile next to the config file. The account holder runs `pnpm run login` once and
+signs in in the window that opens. The server never sees a password or a cookie file.
 
 ## Important Implementation Details
 
 ### Browser Automation
-- Uses headless Chrome with specific flags to avoid detection
-- Implements user agent spoofing
-- Handles Amazon's anti-bot measures
+- One headless Chrome is started on first use, shared by every call and closed when idle
+- The browser runs as itself and adds `Agent/mcp-server-amazon` to its user agent
+- A robot check stops the call. It is never answered
 
 ### Error Handling
 - Detects login page redirects and throws authentication errors
@@ -83,6 +81,6 @@ No formal test suite exists. Testing is done through:
 
 ## Common Issues
 
-1. **Authentication failures**: Update cookies from browser
+1. **Authentication failures**: Run `pnpm run login` again
 2. **Scraping failures**: Amazon HTML structure may have changed
 3. **Rate limiting**: Add delays between requests if needed

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseConfig } from '../config/parse-config.js'
 import { guardFor } from './guard.js'
+import { ToolError } from './tool-error.js'
 import { textResult } from './tool-result.js'
 
 const configured = parseConfig({ domain: 'amazon.co.uk' })
@@ -29,6 +30,14 @@ describe('guardFor', () => {
     const tool = guardFor(configured, {})(() => Promise.reject(new Error('the page did not load')))
     expect(await tool({})).toEqual({
       content: [{ type: 'text', text: '[failed] the page did not load' }],
+      isError: true,
+    })
+  })
+
+  it('keeps the code of an error that has one', async () => {
+    const tool = guardFor(configured, {})(() => Promise.reject(new ToolError('signed-out', 'Run the login command.')))
+    expect(await tool({})).toEqual({
+      content: [{ type: 'text', text: '[signed-out] Run the login command.' }],
       isError: true,
     })
   })

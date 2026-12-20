@@ -1,13 +1,11 @@
 import * as cheerio from 'cheerio'
 import fs from 'fs'
 import { USE_MOCKS } from './config.js'
-import { createBrowserAndPage, throwIfNotLoggedIn } from './utils.js'
+import { withPage } from './browser/shared-session.js'
+import { visit } from './browser/visit.js'
+import { ToolError } from './tools/tool-error.js'
 
 const __dirname = new URL('.', import.meta.url).pathname
-
-// ##################################
-// Cart Content Types
-// ##################################
 
 interface CartItem {
   title: string
@@ -27,10 +25,6 @@ interface CartContent {
   totalItems?: number
 }
 
-// ##################################
-// Get Cart Content
-// ##################################
-
 export async function getCartContent(origin: string): Promise<CartContent> {
   let html: string
   if (USE_MOCKS) {
@@ -41,27 +35,17 @@ export async function getCartContent(origin: string): Promise<CartContent> {
     const url = `${origin}/-/en/gp/cart/view.html?ref_=nav_cart`
     console.error(`[INFO][get-cart-content] Fetching cart content from ${url}`)
 
-    const { browser, page } = await createBrowserAndPage()
+    html = await withPage(async page => {
+      await visit(page, url)
 
-    try {
-      // Navigate to the cart page
-      await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 })
-
-      // Handle login if needed
-      await throwIfNotLoggedIn(page)
-
-      // Wait for the cart content to load
       try {
         await page.waitForSelector('#sc-active-cart', { timeout: 10000 })
       } catch (e) {
         throw new Error('[INFO][get-cart-content] Could not find cart container. Ensure you are logged in and the cart is accessible.')
       }
 
-      // Get the HTML content after JavaScript execution
-      html = await page.content()
-    } finally {
-      await browser.close()
-    }
+      return await page.content()
+    })
   }
 
   const $ = cheerio.load(html)
@@ -71,7 +55,6 @@ export async function getCartContent(origin: string): Promise<CartContent> {
 function extractCartPageData($: cheerio.CheerioAPI): CartContent {
   const $cartContainer = $('#sc-active-cart')
 
-  // Check if cart is empty
   const emptyCartText = $cartContainer.text()
   if (emptyCartText.includes('Your Amazon Cart is empty')) {
     return {
@@ -80,19 +63,16 @@ function extractCartPageData($: cheerio.CheerioAPI): CartContent {
     }
   }
 
-  // Extract cart items
   const items: CartItem[] = []
   $cartContainer.find('[data-asin]').each((_index, element) => {
     const $item = $(element)
 
-    // Extract basic item information
     const titleElement = $item.find('a.sc-product-title').first()
     const title = titleElement.find('.a-truncate-full').text().trim()
     const price = $item.find('.apex-price-to-pay-value .a-offscreen').text().trim()
     const quantityElement = $item.find('[data-a-selector="value"]').text().trim()
     const quantity = parseInt(quantityElement) || 1
 
-    // Extract optional information
     const image = $item.find('.sc-product-image').attr('src')
     const productUrl = $item.find('.sc-product-link').attr('href')
     const asin = $item.attr('data-asin')
@@ -100,7 +80,6 @@ function extractCartPageData($: cheerio.CheerioAPI): CartContent {
     const isSelected = $item.find('input[type="checkbox"]').is(':checked')
 
     console.error(`[INFO][get-cart-content] Extracted ASIN: ${asin}, Price: ${price}, Quantity: ${quantity}, item: ${title}`)
-    // Only add items with valid titles and prices
     if (title && price) {
       items.push({
         title,
@@ -115,7 +94,6 @@ function extractCartPageData($: cheerio.CheerioAPI): CartContent {
     }
   })
 
-  // Extract subtotal information
   const subtotal =
     $cartContainer.find('#sc-subtotal-amount-activecart .sc-price').text().trim() ||
     $cartContainer.find('.sc-subtotal .sc-price').text().trim()
@@ -132,10 +110,6 @@ function extractCartPageData($: cheerio.CheerioAPI): CartContent {
   }
 }
 
-// ##################################
-// Add to Cart
-// ##################################
-
 export async function addToCart(asin: string, origin: string): Promise<{ success: boolean; message: string }> {
   if (!asin || asin.length !== 10) {
     throw new Error('Invalid ASIN provided. ASIN should be a 10-character string.')
@@ -143,26 +117,18 @@ export async function addToCart(asin: string, origin: string): Promise<{ success
   const url = `${origin}/-/en/gp/product/${asin}`
   console.error(`[INFO][add-to-cart] Adding product ${asin} to cart from ${url}`)
 
-  const { browser, page } = await createBrowserAndPage()
+  return withPage(async page => {
+  {
+    await visit(page, url)
 
-  try {
-    // Navigate to the product page
-    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 })
-
-    // Handle login if needed
-    await throwIfNotLoggedIn(page)
-
-    // Wait for the page to load completely
     await page.waitForSelector('body', { timeout: 10000 })
 
     try {
-      // Check for subscribe and save option using XPath
       const xpath = "//div[contains(@class, 'accordion-caption')]//span[contains(text(), 'One-time purchase')]"
       const element = await page.waitForSelector(`::-p-xpath(${xpath})`, { timeout: 2000 })
       if (element) {
         console.error(`[INFO][add-to-cart] The item is a subscribe and save product, clicking the one-time purchase option`)
         element.click()
-        // Wait for the page to update
         await new Promise(resolve => setTimeout(resolve, 2000))
       } else {
         console.error('[INFO][add-to-cart] No subscribe and save option found, proceeding to add to cart')
@@ -171,7 +137,6 @@ export async function addToCart(asin: string, origin: string): Promise<{ success
       console.error(`[INFO][add-to-cart] Error checking for subscribe and save option: ${error}`)
     }
 
-    // Find and click the add to cart button
     try {
       await page.waitForSelector('#add-to-cart-button', { timeout: 10000 })
       await page.click('#add-to-cart-button')
@@ -180,7 +145,6 @@ export async function addToCart(asin: string, origin: string): Promise<{ success
       throw new Error(`Could not find or click the add to cart button: ${error}`)
     }
 
-    // If there is an insurance option, refuse it
     try {
       await page.waitForSelector('#productTitle', { timeout: 1000 })
       await page.click('#productTitle', { delay: 100 })
@@ -189,11 +153,9 @@ export async function addToCart(asin: string, origin: string): Promise<{ success
       console.error(`[WARNING][add-to-cart] Failed to click insurance option (it may not have been presented):`, error)
     }
 
-    // Wait for the confirmation page/modal
     try {
       await page.waitForSelector('#sw-atc-confirmation', { timeout: 15000 })
 
-      // Check for success message
       const confirmationText = await page.$eval('#sw-atc-confirmation', el => el.textContent || '')
 
       if (!confirmationText.includes('Added to cart') && !confirmationText.includes('Added to basket')) {
@@ -208,32 +170,20 @@ export async function addToCart(asin: string, origin: string): Promise<{ success
     } catch (error) {
       throw new Error(`Could not verify that the product was added to cart: ${error}`)
     }
-  } finally {
-    await browser.close()
   }
+  })
 }
-
-// ##################################
-// Clear Cart
-// ##################################
 
 export async function clearCart(origin: string) {
   const url = `${origin}/-/en/gp/cart/view.html`
   console.error(`[INFO][clear-cart] Clearing cart at ${url}`)
 
-  const { browser, page } = await createBrowserAndPage()
-
+  return withPage(async page => {
   try {
-    // Navigate to the cart page
-    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 })
+    await visit(page, url)
 
-    // Handle login if needed
-    await throwIfNotLoggedIn(page)
-
-    // Wait for the cart to load
     await page.waitForSelector('#sc-active-cart, .sc-cart-item, .sc-empty-cart-banner', { timeout: 10000 })
 
-    // Find all delete buttons
     const deleteButtons = await page.$$('span[data-action="delete-active"]')
 
     if (deleteButtons.length === 0) {
@@ -249,10 +199,8 @@ export async function clearCart(origin: string) {
 
     let itemsRemoved = 0
 
-    // Click each delete button with delay
     for (let i = 0; i < deleteButtons.length; i++) {
       try {
-        // Re-query the delete buttons as DOM changes after each deletion
         const currentDeleteButtons = await page.$$('span[data-action="delete-active"]')
 
         if (currentDeleteButtons.length === 0) {
@@ -260,13 +208,11 @@ export async function clearCart(origin: string) {
           break
         }
 
-        // Click the first available delete button
         await currentDeleteButtons[0].click()
         itemsRemoved++
 
         console.error(`[INFO][clear-cart] Removed item ${itemsRemoved}`)
 
-        // Wait for the page to update after deletion
         if (i < deleteButtons.length - 1) {
           await new Promise(resolve => setTimeout(resolve, 800))
         }
@@ -283,16 +229,12 @@ export async function clearCart(origin: string) {
       itemsRemoved,
     }
   } catch (error: any) {
+    if (error instanceof ToolError) throw error
     console.error('[ERROR][clear-cart] Error clearing cart:', error)
     throw new Error(`Failed to clear cart: ${error.message}`)
-  } finally {
-    await browser.close()
   }
+  })
 }
-
-// ##################################
-// Remove a single item from Cart (by ASIN)
-// ##################################
 
 export async function removeFromCart(asin: string, origin: string): Promise<{ success: boolean; message: string; itemsRemoved: number }> {
   if (!asin || asin.length !== 10) {
@@ -301,21 +243,12 @@ export async function removeFromCart(asin: string, origin: string): Promise<{ su
   const url = `${origin}/-/en/gp/cart/view.html`
   console.error(`[INFO][remove-from-cart] Removing product ${asin} from cart at ${url}`)
 
-  const { browser, page } = await createBrowserAndPage()
-
+  return withPage(async page => {
   try {
-    // Navigate to the cart page
-    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 })
+    await visit(page, url)
 
-    // Handle login if needed
-    await throwIfNotLoggedIn(page)
-
-    // Wait for the cart to load
     await page.waitForSelector('#sc-active-cart, .sc-cart-item, .sc-empty-cart-banner', { timeout: 10000 })
 
-    // Scope to the active-cart row for this ASIN so we never touch a different item.
-    // Same item-block element that get-cart-content reads `data-asin` from; the
-    // delete control (`span[data-action="delete-active"]`) lives inside that block.
     const rowSelector = `#sc-active-cart [data-asin="${asin}"]`
     const row = await page.$(rowSelector)
     if (!row) {
@@ -340,7 +273,6 @@ export async function removeFromCart(asin: string, origin: string): Promise<{ su
     await deleteButton.click()
     console.error(`[INFO][remove-from-cart] Clicked delete for ASIN ${asin}`)
 
-    // Wait for the cart to update, then verify the row is gone (reload to be certain).
     await new Promise(resolve => setTimeout(resolve, 1500))
     await page.reload({ waitUntil: 'networkidle2', timeout: 30000 })
     const stillThere = await page.$(rowSelector)
@@ -359,9 +291,9 @@ export async function removeFromCart(asin: string, origin: string): Promise<{ su
       itemsRemoved: 1,
     }
   } catch (error: any) {
+    if (error instanceof ToolError) throw error
     console.error('[ERROR][remove-from-cart] Error removing item:', error)
     throw new Error(`Failed to remove item from cart: ${error.message}`)
-  } finally {
-    await browser.close()
   }
+  })
 }

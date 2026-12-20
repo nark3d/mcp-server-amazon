@@ -1,5 +1,4 @@
-// A feature is added to this list by the slice that implements it.
-const implementedFeatures = ['features/tool-registration.feature']
+const implementedFeatures = ['features/tool-registration.feature', 'features/session.feature']
 
 export default {
   paths: implementedFeatures,

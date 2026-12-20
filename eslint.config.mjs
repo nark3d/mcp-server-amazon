@@ -6,15 +6,10 @@ import sonarjs from 'eslint-plugin-sonarjs'
 import unicorn from 'eslint-plugin-unicorn'
 import tseslint from 'typescript-eslint'
 
-// The original source, written before these rules existed. Each slice of
-// docs/plan/0001-prickles-treatment.md rewrites some of it and takes its
-// files off this list. The list is empty by the last slice.
 const legacyFiles = [
   'src/cart.ts',
-  'src/config.ts',
   'src/orders.ts',
   'src/products.ts',
-  'src/utils.ts',
 ]
 
 const LINE_START = /(^|\n)[ \t]*$/
@@ -47,7 +42,7 @@ const noComments = {
 }
 
 export default tseslint.config(
-  { ignores: ['build/', 'node_modules/', 'mocks/', 'login_and_save_cookies.cjs'] },
+  { ignores: ['build/', 'node_modules/', 'mocks/'] },
   ...tseslint.configs.strictTypeChecked,
   comments.recommended,
   {

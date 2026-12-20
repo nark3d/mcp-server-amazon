@@ -61,6 +61,22 @@ Without this file the server makes no calls to Amazon and every tool says where 
 
 `basket.allowClear` adds the `clear-cart` tool. `orders.enabled` set to `false` takes `get-orders-history` away. `ordering.enabled` does nothing yet: there is no purchase tool, and [decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md) says why.
 
+## Signing in
+
+The server keeps its Amazon session in a browser profile of its own, in the `profile` folder next to the config file. The account holder signs in to it once:
+
+```sh
+pnpm run login
+```
+
+A browser window opens on the marketplace from the config file. The account holder signs in there and deals with any CAPTCHA or one-time code. Ticking "Keep me signed in" matters: a sign-in that Amazon stores only until the browser closes is gone when the window closes. The command types nothing and reads no password. It closes the window once the page shows a signed-in account.
+
+The server and the login window cannot use the profile at the same moment. If the command says the profile is in use, close the Claude app or wait five minutes for the server to close its idle browser.
+
+When Amazon signs the session out, tools that need an account fail with a `signed-out` error and the command has to be run again. Searching works without signing in.
+
+The profile holds a signed-in session. It should be treated like a password and never copied into the repository. Decision records [3](docs/adr/0003-the-session-lives-in-a-browser-profile.md) and [4](docs/adr/0004-the-browser-runs-as-itself.md) say how it is protected and how the browser identifies itself.
+
 ## Claude Desktop Integration
 
 Create or update `~/Library/Application Support/Claude/claude_desktop_config.json` with the path to the MCP server.

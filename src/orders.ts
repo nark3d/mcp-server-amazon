@@ -1,13 +1,10 @@
 import * as cheerio from 'cheerio'
 import fs from 'fs'
 import { USE_MOCKS } from './config.js'
-import { createBrowserAndPage, throwIfNotLoggedIn } from './utils.js'
+import { withPage } from './browser/shared-session.js'
+import { visit } from './browser/visit.js'
 
 const __dirname = new URL('.', import.meta.url).pathname
-
-// ##################################
-// Get Orders History
-// ##################################
 
 export async function getOrdersHistory(origin: string) {
   let html: string
@@ -19,16 +16,9 @@ export async function getOrdersHistory(origin: string) {
     const url = `${origin}/-/en/gp/css/order-history`
     console.error(`[INFO][get-orders-history] Fetching orders history from ${url}`)
 
-    const { browser, page } = await createBrowserAndPage()
+    html = await withPage(async page => {
+      await visit(page, url)
 
-    try {
-      // Navigate to the page
-      await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 })
-
-      // Handle login if needed
-      await throwIfNotLoggedIn(page)
-
-      // Wait for the order cards to load (adjust selector as needed)
       try {
         await page.waitForSelector('.order-card, .your-orders-content-container', { timeout: 10000 })
       } catch (e) {
@@ -37,11 +27,8 @@ export async function getOrdersHistory(origin: string) {
         )
       }
 
-      // Get the HTML content after JavaScript execution
-      html = await page.content()
-    } finally {
-      await browser.close()
-    }
+      return await page.content()
+    })
   }
 
   const $ = cheerio.load(html)
@@ -52,7 +39,6 @@ export async function getOrdersHistory(origin: string) {
 }
 
 function extractOrdersHistoryPageData($: cheerio.CheerioAPI, $card: cheerio.Cheerio<any>) {
-  // Extract order information
   const orderNumber = $card.find('.yohtmlc-order-id span').last().text().trim()
   const orderDate = $card.find('.order-header__header-list-item').first().find('.a-size-base').text().trim()
   const total = $card.find('.order-header__header-list-item').eq(1).find('.a-size-base').text().trim()
@@ -60,12 +46,10 @@ function extractOrdersHistoryPageData($: cheerio.CheerioAPI, $card: cheerio.Chee
   const collectionMatch = status.match(/Collected on (.+)/)
   const collectionDate = collectionMatch ? collectionMatch[1] : null
 
-  // Extract delivery address
   const deliveryName = $card.find('.a-popover-preload h5').text().trim()
   const deliveryAddress = $card.find('.a-popover-preload .a-row').eq(1).text().trim().replace(/\s+/g, ' ')
   const deliveryCountry = $card.find('.a-popover-preload .a-row').last().text().trim()
 
-  // Extract items
   const items: {
     title: string
     image: string | undefined

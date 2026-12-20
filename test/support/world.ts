@@ -1,25 +1,41 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { Readable } from 'node:stream'
-import { After, setWorldConstructor, World } from '@cucumber/cucumber'
+import { After, setDefaultTimeout, setWorldConstructor, World } from '@cucumber/cucumber'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { getDefaultEnvironment, StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { CallToolResultSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { isRunning, startedBrowsers } from './browser-log.js'
+import { eventually } from './eventually.js'
 import { FakeAmazon } from './fake-amazon.js'
+import { LoginRun } from './login-run.js'
 
 export type CallOutcome = { kind: 'result'; result: CallToolResult } | { kind: 'rejected'; message: string }
 
+const LONG_ENOUGH_TO_START_A_REAL_BROWSER_MS = 60_000
+
+setDefaultTimeout(LONG_ENOUGH_TO_START_A_REAL_BROWSER_MS)
+
 export class AmazonWorld extends World {
   readonly configFile = join(mkdtempSync(join(tmpdir(), 'mcp-amazon-')), 'config.json')
+  readonly profileDir = join(dirname(this.configFile), 'profile')
   readonly fakeAmazon = new FakeAmazon()
+  readonly environment: Record<string, string> = {}
   serverLog = ''
   toolNames: string[] = []
   outcome: CallOutcome | undefined
-  private client: Client | undefined
+  outcomes: CallOutcome[] = []
+  login: LoginRun | undefined
+  repoBefore: string[] = []
+  private client: Promise<Client> | undefined
 
   writeConfig(config: object): void {
     writeFileSync(this.configFile, JSON.stringify(config))
+  }
+
+  ensureConfig(): void {
+    if (!existsSync(this.configFile)) this.writeConfig({ domain: 'amazon.co.uk' })
   }
 
   async listTools(): Promise<void> {
@@ -28,21 +44,42 @@ export class AmazonWorld extends World {
     this.toolNames = tools.map(tool => tool.name)
   }
 
-  async callTool(name: string, args: Record<string, unknown>): Promise<void> {
+  async call(name: string, args: Record<string, unknown>): Promise<CallOutcome> {
     const client = await this.connected()
-    this.outcome = await client.callTool({ name, arguments: args }).then(
+    return client.callTool({ name, arguments: args }).then(
       result => ({ kind: 'result' as const, result: CallToolResultSchema.parse(result) }),
       (error: unknown) => ({ kind: 'rejected' as const, message: String(error) }),
     )
   }
 
-  async stop(): Promise<void> {
-    await this.client?.close()
-    await this.fakeAmazon.stop()
+  async callTool(name: string, args: Record<string, unknown>): Promise<void> {
+    this.outcome = await this.call(name, args)
   }
 
-  private async connected(): Promise<Client> {
-    this.client ??= await this.startServer()
+  async runLogin(): Promise<void> {
+    this.login = new LoginRun(await this.serverEnvironment())
+  }
+
+  async stop(): Promise<void> {
+    await this.stopProcesses()
+    const browsersGone = await eventually(() => !startedBrowsers(this.serverLog).some(({ pid }) => isRunning(pid)))
+    await this.fakeAmazon.stop()
+    rmSync(dirname(this.configFile), { recursive: true, force: true, maxRetries: 20, retryDelay: 200 })
+    if (!browsersGone) throw new Error('The server left a browser running after its client went away.')
+  }
+
+  private async stopProcesses(): Promise<void> {
+    await (await this.client)?.close()
+    this.login?.stop()
+  }
+
+  async serverEnvironment(): Promise<Record<string, string>> {
+    const origin = await this.fakeAmazon.start()
+    return { ...this.environment, MCP_AMAZON_CONFIG: this.configFile, MCP_AMAZON_TEST_ORIGIN: origin }
+  }
+
+  private connected(): Promise<Client> {
+    this.client ??= this.startServer()
     return this.client
   }
 
@@ -57,10 +94,6 @@ export class AmazonWorld extends World {
     const client = new Client({ name: 'behaviour-tests', version: '1.0.0' })
     await client.connect(transport)
     return client
-  }
-
-  private async serverEnvironment(): Promise<Record<string, string>> {
-    return { MCP_AMAZON_CONFIG: this.configFile, MCP_AMAZON_TEST_ORIGIN: await this.fakeAmazon.start() }
   }
 
   private collectLog(stderr: Readable): void {
