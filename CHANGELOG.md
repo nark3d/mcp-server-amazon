@@ -46,6 +46,8 @@ user to do something.
   Why: a client can only react to a failure it can tell apart from the others.
 - Behaviour tests that start the real server and talk to it as an MCP client, written in Gherkin in `features/`.
   Why: the only tests were scripts that called live Amazon and printed ticks.
+- A lint rule that fails on any comment in the code. The comments the fork had added are gone.
+  Why: a comment says what the name should have said, and it goes stale when the code changes.
 - Lint, typecheck, unit tests and build run on every pull request, on Windows and Linux.
   Why: the project had no checks at all, so nothing stopped a change from breaking it.
 - ESLint with the [prickles.org](https://prickles.org) limits set as errors: short functions, small files, no
@@ -81,3 +83,23 @@ user to do something.
   Why: both were symlinks into one macOS user's home folder and were broken on every other machine.
 - `.claude/settings.local.json`.
   Why: it is one person's local tool settings and does not belong in the repository.
+
+### Fixed
+
+The fixes below are in the new page extractors in `src/pages/` and the types in `src/domain/`. They are tested
+against hand-made amazon.co.uk pages. The tools still call the original code and move over in a later change.
+
+- The basket extractor recognises an empty basket by its structure and by both wordings, "Cart" and "Basket".
+  Why: the original check looked for the US wording only, so an empty basket on amazon.co.uk was misread.
+- The basket extractor returns every row. A price that cannot be read is marked `unknown`.
+  Why: rows with no readable title or price were dropped without a word, so the basket looked smaller than it was.
+- An ASIN is a checked type: exactly ten capital letters and digits. Anything else is refused with `invalid-asin`.
+  Why: the only check was the length, and an unchecked ASIN went straight into a CSS selector.
+- A price is an amount and a currency, such as 24.99 and `GBP`.
+  Why: prices were passed on as whatever text the page held, so nothing could add them up or compare them.
+- Every field has a list of selectors in order of preference, and the extractor reports each fallback it used.
+  Why: there was one hard-coded selector per element, so the server broke whenever Amazon moved something.
+- A page with no title, basket rows, results list or order list the extractor knows fails with `page-changed`.
+  Why: a changed page came back as an empty result, which looks the same as an empty basket or no orders.
+- The order extractor leaves the delivery name and address out unless `includeDeliveryAddress` is set.
+  Why: the original handed them to the model with every order.

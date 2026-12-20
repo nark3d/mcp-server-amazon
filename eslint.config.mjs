@@ -12,18 +12,48 @@ const legacyFiles = [
   'src/products.ts',
 ]
 
+const LINE_START = /(^|\n)[ \t]*$/
+const LINE_END = /^[ \t]*\n/
+
+function rangeToRemove(text, [start, end]) {
+  const before = LINE_START.exec(text.slice(0, start))
+  const after = LINE_END.exec(text.slice(end))
+  const ownsItsLines = before !== null && after !== null
+  return ownsItsLines ? [before.index + before[1].length, end + after[0].length] : [start, end]
+}
+
+const noComments = {
+  meta: {
+    type: 'suggestion',
+    fixable: 'code',
+    schema: [],
+    messages: { found: 'No comments. If the code needs explaining, rename it or extract a named function.' },
+  },
+  create(context) {
+    const { sourceCode } = context
+    const report = comment =>
+      context.report({
+        loc: comment.loc,
+        messageId: 'found',
+        fix: fixer => fixer.removeRange(rangeToRemove(sourceCode.text, comment.range)),
+      })
+    return { Program: () => sourceCode.getAllComments().forEach(report) }
+  },
+}
+
 export default tseslint.config(
   { ignores: ['build/', 'node_modules/', 'mocks/'] },
   ...tseslint.configs.strictTypeChecked,
   comments.recommended,
   {
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
-    plugins: { 'import-x': importX, sonarjs, unicorn },
+    plugins: { 'import-x': importX, sonarjs, unicorn, local: { rules: { 'no-comments': noComments } } },
     settings: {
       ...importX.flatConfigs.typescript.settings,
       'import-x/resolver-next': [createTypeScriptImportResolver()],
     },
     rules: {
+      'local/no-comments': 'error',
       'max-lines-per-function': ['error', { max: 15, skipBlankLines: true, skipComments: true }],
       'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
       'max-params': ['error', 3],
@@ -52,10 +82,15 @@ export default tseslint.config(
     },
   },
   { files: ['*.mjs'], ...tseslint.configs.disableTypeChecked },
+  {
+    files: ['*.mjs'],
+    rules: { 'local/no-comments': 'off', '@typescript-eslint/explicit-function-return-type': 'off' },
+  },
   { files: legacyFiles, ...tseslint.configs.disableTypeChecked },
   {
     files: legacyFiles,
     rules: {
+      'local/no-comments': 'off',
       'max-lines-per-function': 'off',
       'max-lines': 'off',
       'max-depth': 'off',
