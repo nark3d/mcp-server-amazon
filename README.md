@@ -126,7 +126,7 @@ Restart the assistant afterwards. Any other MCP client that can start a stdio se
 | Tool | What it does |
 | --- | --- |
 | `search-products` | Up to 20 products for a search term, each with its ASIN, price and link |
-| `get-product-details` | Title, price, availability and rating for one ASIN |
+| `get-product-details` | Title, price, availability, rating and delivery estimate for one ASIN |
 | `get-cart-content` | What is in the basket |
 | `add-to-cart` | Adds 1 to 10 of an ASIN and reports the quantity the basket then holds |
 | `remove-from-cart` | Removes one ASIN and leaves the rest alone |

@@ -5,6 +5,8 @@ import { parsePage, type Elements } from './html-scope.js'
 import { PageReader, type Extracted } from './page-reader.js'
 import {
   OUT_OF_STOCK_MARKER,
+  productDelivery,
+  productFastestDelivery,
   productPrice,
   productRating,
   productReviewCount,
@@ -21,6 +23,13 @@ function availabilityOf(page: Elements, price: Price | null): Availability {
   return cannotBeBought ? 'unavailable' : 'available'
 }
 
+function deliveryOf(reader: PageReader, page: Elements): Pick<Product, 'delivery' | 'fastestDelivery'> {
+  return {
+    delivery: reader.value(page, productDelivery) ?? null,
+    fastestDelivery: reader.value(page, productFastestDelivery) ?? null,
+  }
+}
+
 export function extractProduct(html: string, asin: Asin, currency?: Currency): Extracted<Product> {
   const reader = new PageReader('product')
   const page = parsePage(html)
@@ -33,5 +42,6 @@ export function extractProduct(html: string, asin: Asin, currency?: Currency): E
     availability: availabilityOf(page, price),
     rating: readDecimal(reader.value(page, productRating)),
     reviewCount: readWholeNumber(reader.value(page, productReviewCount)),
+    ...deliveryOf(reader, page),
   })
 }
