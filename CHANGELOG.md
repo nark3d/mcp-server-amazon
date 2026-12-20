@@ -96,6 +96,9 @@ user to do something.
 
 ### Changed
 
+- A server gives the browser profile up ten seconds after its last call, where it kept it for five minutes. A server or the login command that finds the profile taken waits in line for it.
+  Why: every assistant session starts its own server. The first one to make a call locked the others, and the login command, out for five minutes.
+  See [decision record 7](docs/adr/0007-nothing-holds-the-session.md).
 - The checkout block works from a list of allowed addresses. The gift tools open three of them while they run. Everything else in checkout is refused, including addresses nobody has seen before.
   Why: a list of what to block lets a new payment address through. A list of what to allow does not.
 - A delivery estimate in `get-product-details` is the text and a `latestArrival` date. A delivery line with no date in it is left out.
@@ -142,6 +145,8 @@ user to do something.
 
 ### Fixed
 
+- The server closes its browser at once when it reports `signed-out` or `robot-check`.
+  Why: it kept the browser profile for five more minutes, so the login command it had just asked for was refused.
 - The delivery estimate is found on product pages that use the smaller delivery block.
   Why: the selector named one size of block, and saved pages from 2026-12-20 showed two.
 - The basket subtotal and the delete button are looked for first where amazon.co.uk has them.

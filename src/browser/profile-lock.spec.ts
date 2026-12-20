@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { acquireProfileLock } from './profile-lock.js'
+import { acquireProfileLock, waitForProfileLock } from './profile-lock.js'
 
 function newProfileDir(): string {
   return join(mkdtempSync(join(tmpdir(), 'mcp-amazon-lock-')), 'profile')
@@ -47,5 +47,31 @@ describe('acquireProfileLock', () => {
     const profileDir = newProfileDir()
     writeFileSync(lockFileOf(profileDir), 'not a number')
     expect(() => acquireProfileLock(profileDir)).not.toThrow()
+  })
+})
+
+describe('waitForProfileLock', () => {
+  it('takes a free profile at once', async () => {
+    const profileDir = newProfileDir()
+    const lock = await waitForProfileLock(profileDir, 0)
+    expect(existsSync(lockFileOf(profileDir))).toBe(true)
+    lock.release()
+  })
+
+  it('waits in line and takes the profile when the holder lets go', async () => {
+    const profileDir = newProfileDir()
+    writeFileSync(lockFileOf(profileDir), String(process.ppid))
+    setTimeout(() => {
+      rmSync(lockFileOf(profileDir))
+    }, 300)
+    const lock = await waitForProfileLock(profileDir, 5000)
+    expect(readFileSync(lockFileOf(profileDir), 'utf8')).toBe(String(process.pid))
+    lock.release()
+  })
+
+  it('gives up with profile-in-use when the holder never lets go', async () => {
+    const profileDir = newProfileDir()
+    writeFileSync(lockFileOf(profileDir), String(process.ppid))
+    await expect(waitForProfileLock(profileDir, 400)).rejects.toMatchObject({ code: 'profile-in-use' })
   })
 })

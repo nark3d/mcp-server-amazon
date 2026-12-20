@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { ToolError } from '../tools/tool-error.js'
 
 export interface ProfileLock {
@@ -7,6 +8,7 @@ export interface ProfileLock {
 }
 
 const IN_USE = 'The login window or another server is using the browser profile.'
+const LOOK_AGAIN_MS = 250
 
 function lockFile(profileDir: string): string {
   return join(dirname(profileDir), 'profile.lock')
@@ -38,8 +40,7 @@ function isHeldByAnother(file: string): boolean {
   return pid !== undefined && pid !== process.pid && isLivePid(pid)
 }
 
-function claim(file: string): void {
-  rmSync(file, { force: true })
+function writeOwnLock(file: string): void {
   try {
     writeFileSync(file, String(process.pid), { flag: 'wx' })
   } catch {
@@ -47,14 +48,37 @@ function claim(file: string): void {
   }
 }
 
+function takeOverALockNobodyHolds(file: string): void {
+  if (isHeldByAnother(file)) throw new ToolError('profile-in-use', IN_USE)
+  rmSync(file, { force: true })
+  writeOwnLock(file)
+}
+
 export function acquireProfileLock(profileDir: string): ProfileLock {
   const file = lockFile(profileDir)
-  if (isHeldByAnother(file)) throw new ToolError('profile-in-use', IN_USE)
   mkdirSync(dirname(file), { recursive: true })
-  claim(file)
+  takeOverALockNobodyHolds(file)
   return {
     release: (): void => {
       rmSync(file, { force: true })
     },
   }
+}
+
+function isStillWorthWaiting(error: unknown, deadline: number): boolean {
+  return error instanceof ToolError && error.code === 'profile-in-use' && Date.now() < deadline
+}
+
+async function lockBefore(profileDir: string, deadline: number): Promise<ProfileLock> {
+  try {
+    return acquireProfileLock(profileDir)
+  } catch (error) {
+    if (!isStillWorthWaiting(error, deadline)) throw error
+    await sleep(LOOK_AGAIN_MS)
+    return lockBefore(profileDir, deadline)
+  }
+}
+
+export function waitForProfileLock(profileDir: string, patienceMs: number): Promise<ProfileLock> {
+  return lockBefore(profileDir, Date.now() + patienceMs)
 }

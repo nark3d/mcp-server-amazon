@@ -62,7 +62,14 @@ Given("the profile's session has expired", async function (this: AmazonWorld) {
   this.fakeAmazon.account.sessionsAreValid = false
 })
 
-Given('the server has a browser open on the profile', async function (this: AmazonWorld) {
+Given('the server has just made a call', async function (this: AmazonWorld) {
+  this.environment.MCP_AMAZON_IDLE_MS = '1500'
+  await search(this)
+})
+
+Given('the server keeps its browser open on the profile', async function (this: AmazonWorld) {
+  this.environment.MCP_AMAZON_IDLE_MS = '600000'
+  this.environment.MCP_AMAZON_PROFILE_WAIT_MS = '800'
   await search(this)
 })
 

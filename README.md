@@ -103,8 +103,9 @@ The session is kept in a browser profile at `~/.mcp-server-amazon/profile`. Anyt
 read that folder, so it should stay on a machine the account holder trusts. On Windows the cookies in it are
 encrypted for the user account. On macOS and Linux the folder permissions are the protection.
 
-When the session runs out, the tools fail with `signed-out` and say to run the login command again. Close the
-assistant first, or wait five minutes: the server and the login window cannot use the profile at the same time.
+When Amazon ends the session, the tools fail with `signed-out` and say to run the login command again. That
+is the only time it is needed. Several assistant sessions can use the tools at once: each server takes the profile
+for a call, gives it up ten seconds later, and waits in line when another has it.
 
 ## Connect an assistant
 
