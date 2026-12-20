@@ -142,6 +142,10 @@ user to do something.
 
 ### Fixed
 
+- The server closes its browser at once when it reports `signed-out` or `robot-check`.
+  Why: it kept the browser profile for five more minutes, so the login command it had just asked for was refused.
+- The login command says how long a server keeps the profile and what to do about it.
+  Why: "wait for the idle timeout" did not say how long that was.
 - The delivery estimate is found on product pages that use the smaller delivery block.
   Why: the selector named one size of block, and saved pages from 2026-12-20 showed two.
 - The basket subtotal and the delete button are looked for first where amazon.co.uk has them.

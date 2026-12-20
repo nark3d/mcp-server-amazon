@@ -16,7 +16,8 @@ const REPORTS: Readonly<Record<LoginOutcome, Report>> = {
 }
 
 const IN_USE_ADVICE =
-  'Close the Claude app, or whichever app started the server, or wait for the idle timeout. Then run the login command again.'
+  'A server keeps the profile for five minutes after its last call. Wait five minutes without using the Amazon tools, ' +
+  'or close the session that used them, then run the login command again.'
 
 function failure(error: unknown): Report {
   const message = error instanceof Error ? error.message : String(error)

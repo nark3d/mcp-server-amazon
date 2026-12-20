@@ -30,6 +30,12 @@ Feature: The Amazon session lives in a browser profile the user signs in to
     And the message tells the user to run the login command
     And the server types nothing into the sign-in page
 
+  Scenario: The profile is free for the login window as soon as the session has expired
+    Given the profile's session has expired
+    When a client calls "get-cart-content"
+    Then the call fails with error code "signed-out"
+    And no browser process is running
+
   Scenario: Search works without a session
     Given the profile has never been signed in
     When a client calls "search-products" with search term "kettle"
@@ -53,7 +59,7 @@ Feature: The Amazon session lives in a browser profile the user signs in to
   Scenario: Login while the server holds the profile
     Given the server has a browser open on the profile
     When the user runs the login command
-    Then the command fails with a message to close the Claude app or wait for the idle timeout
+    Then the command fails with a message to wait five minutes or close the session that used the tools
 
   Scenario: The browser runs as itself
     When the server starts a browser
