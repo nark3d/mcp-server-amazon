@@ -1,14 +1,20 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { getOrdersHistory } from '../orders.js'
+import { logged } from '../pages/logged.js'
+import { extractOrders } from '../pages/orders-extract.js'
+import { orderCards, ORDERS_CONTAINER } from '../pages/orders-selectors.js'
 import type { Guard } from './guard.js'
 import { jsonResult, textResult } from './tool-result.js'
+
+const ORDERS_READY = [...orderCards.selectors, ORDERS_CONTAINER].join(', ')
 
 const description = "Get the user's recent Amazon orders."
 
 export function registerGetOrdersHistory(server: McpServer, guard: Guard): void {
   const run = guard(async (_: unknown, site) => {
-    const orders = await getOrdersHistory(site.origin)
-    return orders.length === 0 ? textResult('No orders found.') : jsonResult(orders)
+    const html = await site.browser.read(`${site.origin}/gp/css/order-history`, ORDERS_READY)
+    const { includeDeliveryAddress } = site.config.orders
+    const orders = logged(extractOrders(html, { includeDeliveryAddress, currency: site.marketplace.currency }))
+    return orders.length === 0 ? textResult('No orders were found.') : jsonResult(orders)
   })
   server.registerTool('get-orders-history', { description }, run)
 }

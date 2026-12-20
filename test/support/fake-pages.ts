@@ -26,13 +26,13 @@ export const signInPage = page(`
 
 export const ordersPage = page(`${greeting('Hello, Test')}<div class="your-orders-content-container"></div>`)
 
-export const basketPage = page(`
+export const basketPage = (quantity: number): string => page(`
   ${greeting('Hello, Test')}
   <div id="sc-active-cart">
     <div data-asin="${FAKE_ASIN}">
       <a class="sc-product-title sc-product-link" href="/dp/${FAKE_ASIN}"><span class="a-truncate-full">Fake kettle</span></a>
       <span class="apex-price-to-pay-value"><span class="a-offscreen">£19.99</span></span>
-      <span data-a-selector="value">1</span>
+      <span data-a-selector="value">${String(quantity)}</span>
     </div>
   </div>
 `)

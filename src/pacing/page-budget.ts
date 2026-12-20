@@ -13,10 +13,7 @@ function refusal(lastHour: readonly number[], now: number, limits: PacingLimits)
   return oldest === undefined ? undefined : { kind: 'refuse', retryInMs: oldest + HOUR_MS - now }
 }
 
-/**
- * Decides whether the next page may be opened and how long to wait first.
- * The gap is fixed on purpose. A random one would be imitating a person.
- */
+
 export function nextPageTurn(history: readonly number[], now: number, limits: PacingLimits): PageTurn {
   const lastHour = history.filter(openedAt => now - openedAt < HOUR_MS)
   const sinceLast = now - (lastHour.at(-1) ?? -Infinity)

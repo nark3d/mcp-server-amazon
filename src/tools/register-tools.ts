@@ -1,5 +1,4 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { ConfigResult } from '../config/config-schema.js'
 import { registerAddToCart } from './add-to-cart-tool.js'
 import { registerClearCart } from './clear-cart-tool.js'
 import { enabledToolNames, SAFE_SWITCHES, type ToolName } from './enabled-tool-names.js'
@@ -9,8 +8,8 @@ import { registerGetProductDetails } from './get-product-details-tool.js'
 import { guardFor, type Guard } from './guard.js'
 import { registerRemoveFromCart } from './remove-from-cart-tool.js'
 import { registerSearchProducts } from './search-products-tool.js'
+import type { SiteResult } from './site.js'
 
-type Environment = Readonly<Record<string, string | undefined>>
 type Registrar = (server: McpServer, guard: Guard) => void
 
 const REGISTRARS: Readonly<Record<ToolName, Registrar>> = {
@@ -23,8 +22,8 @@ const REGISTRARS: Readonly<Record<ToolName, Registrar>> = {
   'get-orders-history': registerGetOrdersHistory,
 }
 
-export function registerTools(server: McpServer, configResult: ConfigResult, environment: Environment): void {
-  const guard = guardFor(configResult, environment)
-  const switches = configResult.ok ? configResult.config : SAFE_SWITCHES
+export function registerTools(server: McpServer, siteResult: SiteResult): void {
+  const guard = guardFor(siteResult)
+  const switches = siteResult.ok ? siteResult.site.config : SAFE_SWITCHES
   for (const name of enabledToolNames(switches)) REGISTRARS[name](server, guard)
 }

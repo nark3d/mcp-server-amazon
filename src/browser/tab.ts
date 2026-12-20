@@ -1,0 +1,35 @@
+import type { Page } from 'puppeteer'
+import type { Pacer } from '../pacing/pacer.js'
+import { openPage } from './open-page.js'
+import { retrying } from './retrying.js'
+
+const SETTLE_MS = 10_000
+
+export interface Manners {
+  readonly pacer: Pacer
+  readonly retryPauses: readonly number[]
+}
+
+export class Tab {
+  constructor(
+    readonly page: Page,
+    private readonly manners: Manners,
+  ) {}
+
+  open(url: string): Promise<void> {
+    return retrying(async () => {
+      await this.manners.pacer.takeTurn()
+      await openPage(this.page, url)
+    }, this.manners.retryPauses)
+  }
+
+  async settle(selector: string): Promise<void> {
+    await this.page.waitForSelector(selector, { timeout: SETTLE_MS }).catch(() => undefined)
+  }
+
+  async read(url: string, readySelector: string): Promise<string> {
+    await this.open(url)
+    await this.settle(readySelector)
+    return this.page.content()
+  }
+}

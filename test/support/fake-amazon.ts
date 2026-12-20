@@ -24,7 +24,7 @@ const notFound: Handler = (_, response) => {
 
 function routeOf(request: IncomingMessage): string {
   const path = new URL(String(request.url), 'http://fake').pathname
-  return path.replace(/^\/-\/en/, '').replace(/^\/gp\/product\/.*/, '/gp/product')
+  return path.replace(/^\/dp\/.*/, '/dp')
 }
 
 export class FakeAmazon {
@@ -35,6 +35,7 @@ export class FakeAmazon {
   sessionsAreValid = true
   cookieLifetime: 'persistent' | 'session' = 'persistent'
   answersWithRobotCheck = false
+  basketQuantity = 1
   mostAtOnce = 0
   private waiting = 0
   private answerDelayMs = 0
@@ -46,14 +47,19 @@ export class FakeAmazon {
   private readonly routes: Readonly<Partial<Record<string, Handler>>> = {
     '/ap/signin': send(signInPage),
     '/gp/css/order-history': this.forAccount(send(ordersPage)),
-    '/gp/cart/view.html': this.forAccount(send(basketPage)),
-    '/gp/product': send(productPage),
+    '/gp/cart/view.html': this.forAccount((request, response) => {
+      send(basketPage(this.basketQuantity))(request, response)
+    }),
+    '/dp': send(productPage),
     '/s': send(searchPage),
     '/fake-sign-in': (_, response) => {
       response.writeHead(302, { 'set-cookie': this.sessionCookie(), location: '/gp/css/order-history' }).end()
     },
     '/fake-user-ready': (_, response) => response.end(String(this.userIsReady)),
-    '/fake-add-to-basket': (_, response) => response.end(),
+    '/fake-add-to-basket': (_, response) => {
+      this.basketQuantity += 1
+      response.end()
+    },
     '/fake-typed': (_, response) => {
       this.typedCount += 1
       response.end()

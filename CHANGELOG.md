@@ -34,6 +34,13 @@ user to do something.
 
 ### Added
 
+- `add-to-cart` takes a `quantity` from 1 to 10 and the reply gives the quantity the basket holds afterwards.
+  Why: there was no way to add more than one, and no way to know how many went in.
+- Pages are opened with a fixed gap between them and a cap per hour, set under `pacing` in the config file.
+  Why: the server opened pages as fast as it was asked to.
+  See [decision record 5](docs/adr/0005-pages-are-paced-and-basket-changes-are-checked.md).
+- A page that fails with a 5xx or a 429 is tried twice more. `Retry-After` is obeyed.
+  Why: one slow answer from Amazon failed the whole call.
 - A config file, `~/.mcp-server-amazon/config.json`, checked when the server starts. Unknown settings are refused.
   Why: the settings were constants in the source, and a typo in a safety switch should be an error.
   See [decision record 2](docs/adr/0002-settings-come-from-a-config-file.md).
@@ -58,6 +65,14 @@ user to do something.
 
 ### Changed
 
+- The tools read pages with the new extractors. The original `cart.ts`, `orders.ts` and `products.ts` are deleted.
+  Why: everything under Fixed below was written but not yet in use.
+- `add-to-cart`, `remove-from-cart` and `clear-cart` decide what happened by reading the basket before and after.
+  Why: the original trusted the words "Added to basket", which Amazon shows even when a limit cut the number down.
+- **Breaking.** Tool replies have a new shape. A price is `{ amount, currency }`, a product link is `/dp/<ASIN>` and search results no longer carry images, delivery text or ratings.
+  Why: the old replies were whatever text the page held.
+- `get-orders-history` leaves out delivery names and addresses unless `orders.includeDeliveryAddress` is `true`.
+  Why: the original handed them to the model with every order.
 - **Breaking.** The server needs a config file with at least `{ "domain": "amazon.co.uk" }`. Until it exists every tool replies with the path to create.
   Why: the marketplace was guessed from the cookies and fell back to amazon.com.
 - **Breaking.** `clear-cart` is only there when `basket.allowClear` is `true`.
@@ -75,6 +90,8 @@ user to do something.
 
 ### Removed
 
+- The saved Amazon pages in `mocks/` and mock mode.
+  Why: one of them held a real person's name and address, and all of them were amazon.com pages.
 - `login_and_save_cookies.cjs` and `amazonCookies.example.json`.
   Why: the script read `AMAZON_PASSWORD` from the environment and typed it into the page. The `login` command replaces both.
 - The scripts in `src/*.test.ts`.
@@ -85,9 +102,6 @@ user to do something.
   Why: it is one person's local tool settings and does not belong in the repository.
 
 ### Fixed
-
-The fixes below are in the new page extractors in `src/pages/` and the types in `src/domain/`. They are tested
-against hand-made amazon.co.uk pages. The tools still call the original code and move over in a later change.
 
 - The basket extractor recognises an empty basket by its structure and by both wordings, "Cart" and "Basket".
   Why: the original check looked for the US wording only, so an empty basket on amazon.co.uk was misread.

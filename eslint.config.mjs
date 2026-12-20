@@ -6,12 +6,6 @@ import sonarjs from 'eslint-plugin-sonarjs'
 import unicorn from 'eslint-plugin-unicorn'
 import tseslint from 'typescript-eslint'
 
-const legacyFiles = [
-  'src/cart.ts',
-  'src/orders.ts',
-  'src/products.ts',
-]
-
 const LINE_START = /(^|\n)[ \t]*$/
 const LINE_END = /^[ \t]*\n/
 
@@ -42,7 +36,7 @@ const noComments = {
 }
 
 export default tseslint.config(
-  { ignores: ['build/', 'node_modules/', 'mocks/'] },
+  { ignores: ['build/', 'node_modules/', '.claude/'] },
   ...tseslint.configs.strictTypeChecked,
   comments.recommended,
   {
@@ -85,22 +79,5 @@ export default tseslint.config(
   {
     files: ['*.mjs'],
     rules: { 'local/no-comments': 'off', '@typescript-eslint/explicit-function-return-type': 'off' },
-  },
-  { files: legacyFiles, ...tseslint.configs.disableTypeChecked },
-  {
-    files: legacyFiles,
-    rules: {
-      'local/no-comments': 'off',
-      'max-lines-per-function': 'off',
-      'max-lines': 'off',
-      'max-depth': 'off',
-      complexity: 'off',
-      '@typescript-eslint/no-unused-vars': 'off',
-      'import-x/no-cycle': 'off',
-      'sonarjs/cognitive-complexity': 'off',
-      'unicorn/filename-case': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/explicit-function-return-type': 'off',
-    },
   },
 )
