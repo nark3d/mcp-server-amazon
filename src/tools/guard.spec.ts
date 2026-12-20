@@ -29,7 +29,10 @@ describe('guardFor', () => {
   })
 
   it.each([
-    { error: new Error('the page did not load'), text: '[failed] the page did not load' },
+    {
+      error: new Error('text lifted from the page'),
+      text: '[failed] Something went wrong that the server did not expect. The detail is in the server log.',
+    },
     { error: new ToolError('not-in-basket', 'It is not there.'), text: '[not-in-basket] It is not there.' },
     { error: new DomainError('page-changed', 'No title.'), text: '[page-changed] No title.' },
   ])('turns a thrown error into "$text"', async ({ error, text }) => {

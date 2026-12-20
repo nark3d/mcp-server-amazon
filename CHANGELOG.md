@@ -12,6 +12,10 @@ user to do something.
 
 ### Security
 
+- Text read from Amazon has invisible characters removed and is cut at 500 characters.
+  Why: a product title is written by a seller and goes straight to the model, so it is a way to slip instructions in.
+- An unexpected failure is reported with a fixed message and its detail goes to the log.
+  Why: the raw error could carry text from the page back to the model.
 - The server's browser refuses every checkout address. A request to one is failed before it leaves, whether it comes from a click, a script or a redirect.
   Why: "never click Place your order" has to hold when a selector is wrong or a page redirects by itself.
   See [decision record 6](docs/adr/0006-the-server-may-set-gift-options-and-never-pays.md).

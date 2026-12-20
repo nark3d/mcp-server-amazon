@@ -1,3 +1,4 @@
+import { cleanText } from './clean-text.js'
 import { eachElement, type Elements } from './html-scope.js'
 
 export interface Source {
@@ -41,7 +42,7 @@ function rawValue(element: Elements, source: Source): string | undefined {
 
 function valueOf(scope: Elements, source: Source): string {
   const raw = rawValue(select(scope, source.css).first(), source) ?? ''
-  return raw.replace(/\s+/g, ' ').trim()
+  return cleanText(raw)
 }
 
 export function matchValue(scope: Elements, sources: readonly Source[]): ValueMatch | undefined {
