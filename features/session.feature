@@ -56,10 +56,15 @@ Feature: The Amazon session lives in a browser profile the user signs in to
     Then no browser process is running
     And the next call starts one again
 
-  Scenario: Login while the server holds the profile
-    Given the server has a browser open on the profile
+  Scenario: Login waits in line for a server that has just been used
+    Given the server has just made a call
     When the user runs the login command
-    Then the command fails with a message to wait five minutes or close the session that used the tools
+    Then a visible browser window opens on the sign-in page of the configured marketplace
+
+  Scenario: Login gives up on a server that never lets go of the profile
+    Given the server keeps its browser open on the profile
+    When the user runs the login command
+    Then the command fails with a message to close the session that is using the tools
 
   Scenario: The browser runs as itself
     When the server starts a browser

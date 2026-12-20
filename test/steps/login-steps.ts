@@ -78,8 +78,8 @@ Then('the command does not read either variable', async function (this: AmazonWo
   for (const name of Object.keys(CREDENTIALS)) assert.ok(!source.includes(name), `the source mentions ${name}`)
 })
 
-Then('the command fails with a message to wait five minutes or close the session that used the tools', async function (this: AmazonWorld) {
+Then('the command fails with a message to close the session that is using the tools', async function (this: AmazonWorld) {
   const login = loginOf(this)
   assert.equal(await login.finished, 1, login.output)
-  assert.match(login.output, /Wait five minutes.* or close the session that used them/)
+  assert.match(login.output, /waited for it.*Close the session that is using the Amazon tools/)
 })

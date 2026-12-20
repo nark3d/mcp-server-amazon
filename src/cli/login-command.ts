@@ -16,8 +16,8 @@ const REPORTS: Readonly<Record<LoginOutcome, Report>> = {
 }
 
 const IN_USE_ADVICE =
-  'A server keeps the profile for five minutes after its last call. Wait five minutes without using the Amazon tools, ' +
-  'or close the session that used them, then run the login command again.'
+  'The login command waited for it and it was not let go. ' +
+  'Close the session that is using the Amazon tools, then run the login command again.'
 
 function failure(error: unknown): Report {
   const message = error instanceof Error ? error.message : String(error)
