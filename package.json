@@ -11,6 +11,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "login": "node build/cli/login.js",
     "check:changelog": "tsx scripts/check-changelog.ts",
     "test:features": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js"
   },
