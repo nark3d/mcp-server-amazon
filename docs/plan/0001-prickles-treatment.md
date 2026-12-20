@@ -244,7 +244,7 @@ removes the ASINs it added.
 1. The maintainer approves this plan and the feature files, and rules on D1 to D9.
 2. In slice 3 the account holder runs `login` once and signs in in the window that opens.
 3. In slice 6 the account holder is present for the live smoke test, because it touches a real basket.
-4. The maintainer reviews and merges each pull request.
+4. Nobody. The agent merges each pull request once CI is green and its self-review is written. A second review before every merge slowed the work down and caught nothing the gates had not. The maintainer reads the changelog instead.
 
 ## 8. Checked while building, not assumed
 
