@@ -17,6 +17,18 @@ user to do something.
   See [decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md).
 - The server no longer saves every page it reads into `mocks/`.
   Why: that included the order history, with delivery names and addresses, written into the repository folder.
+- **Breaking.** `amazonCookies.json` is no longer read. Run `pnpm run login` once and sign in in the window that opens.
+  Why: a copied cookie file is a signed-in Amazon session sitting in plain text in the repository folder.
+  See [decision record 3](docs/adr/0003-the-session-lives-in-a-browser-profile.md).
+- The browser no longer starts with `--no-sandbox` or `--disable-web-security`.
+  Why: both switch off protections that matter most in a browser holding a signed-in session.
+  See [decision record 4](docs/adr/0004-the-browser-runs-as-itself.md).
+- The browser no longer pretends to be something else. The fake Mac user agent, the hidden `navigator.webdriver` and the stripped automation flag are gone.
+  Why: disguising automated access is dishonest towards Amazon and puts the account at risk.
+- A robot check stops the call with a `robot-check` error. The server never answers one.
+  Why: answering a robot check is exactly what the check exists to prevent.
+- The browser is driven over a pipe and opens no debugging port.
+  Why: any local program can connect to a debugging port and take over the signed-in browser.
 - A failed tool call is now an MCP error.
   Why: failures came back as ordinary text, so a client could not tell one from a success.
 
@@ -25,6 +37,13 @@ user to do something.
 - A config file, `~/.mcp-server-amazon/config.json`, checked when the server starts. Unknown settings are refused.
   Why: the settings were constants in the source, and a typo in a safety switch should be an error.
   See [decision record 2](docs/adr/0002-settings-come-from-a-config-file.md).
+- A `login` command that opens a visible browser window on the server's profile and waits for the account holder to sign in. It types nothing.
+  Why: the password, the CAPTCHA and the one-time code belong to the person, in the browser.
+- The browser adds `Agent/mcp-server-amazon` to the end of its own user agent, in the login window and in the server.
+  Why: software acting for a person should say what it is.
+  See [decision record 4](docs/adr/0004-the-browser-runs-as-itself.md).
+- The error codes `signed-out`, `robot-check` and `profile-in-use`. A `signed-out` error tells the user to run the login command.
+  Why: a client can only react to a failure it can tell apart from the others.
 - Behaviour tests that start the real server and talk to it as an MCP client, written in Gherkin in `features/`.
   Why: the only tests were scripts that called live Amazon and printed ticks.
 - Lint, typecheck, unit tests and build run on every pull request, on Windows and Linux.
@@ -41,6 +60,10 @@ user to do something.
   Why: the marketplace was guessed from the cookies and fell back to amazon.com.
 - **Breaking.** `clear-cart` is only there when `basket.allowClear` is `true`.
   Why: it empties the whole basket, including what the account holder put there.
+- One browser is started on first use, shared by every tool call and closed after five idle minutes. Calls run one at a time.
+  Why: a new browser was started and closed for every call, and two calls at once could act on the same basket.
+- The browser is closed when the client disconnects or the server is stopped.
+  Why: a browser left running keeps the profile locked, so the next server or login could not open it.
 - `get-orders-history` can be switched off with `orders.enabled`.
   Why: not everyone wants an assistant reading their orders.
 - **Breaking.** The project uses pnpm only. Run `pnpm install` where the README said `npm install -D`.
@@ -50,6 +73,8 @@ user to do something.
 
 ### Removed
 
+- `login_and_save_cookies.cjs` and `amazonCookies.example.json`.
+  Why: the script read `AMAZON_PASSWORD` from the environment and typed it into the page. The `login` command replaces both.
 - The scripts in `src/*.test.ts`.
   Why: they called live Amazon, checked nothing and did not run on Windows. The live smoke test replaces them.
 - `claude_desktop_config.json` and `mcp-server-amazon.log`.
