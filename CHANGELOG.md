@@ -34,6 +34,10 @@ user to do something.
 
 ### Added
 
+- Every tool says whether it only reads, adds or removes, through MCP tool annotations.
+  Why: a client can ask for confirmation before a tool that changes the basket, and could not tell which those were.
+- `pnpm smoke`, a live test the account holder runs by hand against their own basket.
+  Why: the stand-in for Amazon cannot show that the selectors still match the real site.
 - `add-to-cart` takes a `quantity` from 1 to 10 and the reply gives the quantity the basket holds afterwards.
   Why: there was no way to add more than one, and no way to know how many went in.
 - Pages are opened with a fixed gap between them and a cap per hour, set under `pacing` in the config file.
@@ -90,6 +94,8 @@ user to do something.
 
 ### Removed
 
+- The demo recording, the screenshots and the `LLM/` folder.
+  Why: the demo showed the fake purchase and the notes described code that no longer exists.
 - The saved Amazon pages in `mocks/` and mock mode.
   Why: one of them held a real person's name and address, and all of them were amazon.com pages.
 - `login_and_save_cookies.cjs` and `amazonCookies.example.json`.

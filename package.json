@@ -11,9 +11,10 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "login": "node build/cli/login.js",
+    "login": "pnpm build && node build/cli/login.js",
     "check:changelog": "tsx scripts/check-changelog.ts",
-    "test:features": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js"
+    "test:features": "node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js",
+    "smoke": "pnpm build && tsx scripts/smoke.ts"
   },
   "files": [
     "build"

@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { readBasket } from '../basket/read-basket.js'
+import { READS_AMAZON } from './annotations.js'
 import type { Guard } from './guard.js'
 import { jsonResult, textResult } from './tool-result.js'
 
@@ -11,5 +12,5 @@ export function registerGetCartContent(server: McpServer, guard: Guard): void {
     const basket = await site.browser.use(tab => readBasket(tab, site))
     return basket.isEmpty ? textResult('The Amazon basket is empty.') : jsonResult(basket)
   })
-  server.registerTool('get-cart-content', { description }, run)
+  server.registerTool('get-cart-content', { title: 'Read the basket', description, annotations: READS_AMAZON }, run)
 }
