@@ -21,13 +21,10 @@ import { PageReader, type Extracted } from './page-reader.js'
 import { readPrice } from './read-price.js'
 
 export interface OrdersOptions {
-  /** Off unless the account holder has switched it on. */
   readonly includeDeliveryAddress?: boolean
-  /** The marketplace currency, used when a total has no symbol. */
   readonly currency?: Currency
 }
 
-/** No order cards is only an empty history when the page has the section that holds them. */
 function noOrders(page: Elements): Order[] {
   if (page.find(ORDERS_CONTAINER).length === 0) throw pageChanged('orders', orderCards.name)
   return []
@@ -44,14 +41,12 @@ function asinIn(link: string | undefined): Asin | null {
   return found ? parseAsin(found[1]) : null
 }
 
-/** One item, or none when the row has no title the extractor can read. */
 function toItems(reader: PageReader, row: Elements): OrderItem[] {
   const title = reader.value(row, orderItemTitle)
   if (title === undefined) return []
   return [{ title, asin: asinIn(reader.value(row, orderItemLink)) }]
 }
 
-/** The delivery part is not read, and the key is not there, unless it was asked for. */
 function deliveryPart(reader: PageReader, card: Elements, options: OrdersOptions): Pick<Order, 'delivery'> {
   return options.includeDeliveryAddress === true ? { delivery: extractDelivery(reader, card) } : {}
 }
@@ -67,7 +62,6 @@ function toOrder(reader: PageReader, card: Elements, options: OrdersOptions): Or
   }
 }
 
-/** Reads the order history. An empty list means the account has no orders on the page. */
 export function extractOrders(html: string, options: OrdersOptions): Extracted<Order[]> {
   const reader = new PageReader('orders')
   const page = parsePage(html)

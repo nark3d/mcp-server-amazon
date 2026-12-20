@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-/** amazon.com, amazon.co.uk, amazon.de and so on. Nothing else. */
 const AMAZON_DOMAIN = /^amazon\.[a-z]{2,3}(\.[a-z]{2})?$/
 
 const off = z.boolean().default(false)

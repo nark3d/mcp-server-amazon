@@ -12,7 +12,6 @@ import {
 } from './product-selectors.js'
 import { readDecimal, readWholeNumber } from './read-number.js'
 
-/** No price on the page is null. A price that is there and cannot be read is unknown. */
 function priceOf(text: string | undefined, currency: Currency | undefined): Price | null {
   return text === undefined ? null : parseMoney(text, currency)
 }
@@ -22,11 +21,6 @@ function availabilityOf(page: Elements, price: Price | null): Availability {
   return cannotBeBought ? 'unavailable' : 'available'
 }
 
-/**
- * Reads a product page. The title is required: without it the page is not one
- * the extractor knows. The currency is the marketplace's, used when a price
- * has no symbol.
- */
 export function extractProduct(html: string, asin: Asin, currency?: Currency): Extracted<Product> {
   const reader = new PageReader('product')
   const page = parsePage(html)

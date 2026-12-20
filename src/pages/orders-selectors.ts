@@ -1,17 +1,11 @@
 import type { ElementsField, ValueField } from './page-reader.js'
 import { attribute, SELF, text } from './selector-match.js'
 
-/**
- * Selectors for the order history, in order of preference. They start from the
- * ones the original server used. The rest were found in a saved order history.
- */
-
 export const orderCards: ElementsField = {
   name: 'orders',
   selectors: ['.order-card', '.js-order-card'],
 }
 
-/** The last source is the link to the order's own page, which carries the number. */
 export const orderNumber: ValueField = {
   name: 'order number',
   sources: [
@@ -27,11 +21,6 @@ function labelled(label: string): string {
   return `${HEADER_ITEM}:has(.a-text-caps:icontains("${label}")) .a-size-base`
 }
 
-/**
- * The header is read by its label first, because a value found by position
- * alone would be wrong without a sign if Amazon reordered the header. The
- * original server read by position, and that is the fallback.
- */
 export const orderDate: ValueField = {
   name: 'date',
   sources: [text(labelled('order placed')), text(`${HEADER_ITEM} .a-size-base`)],
@@ -66,7 +55,6 @@ export const orderItemLink: ValueField = {
   ],
 }
 
-/** The pop-over that holds the delivery name and address. Personal data. */
 export const deliveryDetails: ElementsField = {
   name: 'delivery details',
   selectors: ['.yohtmlc-recipient .a-popover-preload', '.a-popover-preload', '[id^="a-popover-shippingAddress"]'],
@@ -82,7 +70,6 @@ export const deliveryName: ValueField = {
   ],
 }
 
-/** The section that holds the order list. It is there even when there are no orders. */
 export const ORDERS_CONTAINER = '.your-orders-content-container'
 
 export const ORDER_NUMBER_PATTERN = /[A-Z0-9]{3}-\d{7}-\d{7}/

@@ -22,7 +22,6 @@ function hasAsin(row: Elements): boolean {
   return isAsin(row.attr('data-asin'))
 }
 
-/** No rows is only an empty search when the page has a results list or says so. */
 function noResults(page: Elements): SearchResult[] {
   const isEmptySearch = page.find(RESULTS_LIST).length > 0 || NO_RESULTS_WORDING.test(page.text())
   if (!isEmptySearch) throw pageChanged('search', searchRows.name)
@@ -37,7 +36,6 @@ function priceOf(text: string | undefined, marketplace: Marketplace): Price | nu
   return text === undefined ? null : parseMoney(text, marketplace.currency)
 }
 
-/** One result, or none when the row has no title the extractor can read. */
 function toResults(reader: PageReader, row: Elements, marketplace: Marketplace): SearchResult[] {
   const label = reader.value(row, searchResultTitle)
   if (label === undefined) return []
@@ -47,7 +45,6 @@ function toResults(reader: PageReader, row: Elements, marketplace: Marketplace):
   return [{ asin, title, price, isSponsored: isSponsored(row, label), link: productLink(marketplace.origin, asin) }]
 }
 
-/** Reads a search page. An empty list means the search found nothing. */
 export function extractSearchResults(html: string, marketplace: Marketplace): Extracted<SearchResult[]> {
   const reader = new PageReader('search')
   const page = parsePage(html)

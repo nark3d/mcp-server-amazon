@@ -10,7 +10,6 @@ const INVALID_CONFIGS = new Map<string, object>([
   ['ordering.enabled set to "yes"', { ...DOMAIN, ordering: { enabled: 'yes' } }],
 ])
 
-/** Turns "basket.allowClear" and true into { basket: { allowClear: true } }. */
 function nested(path: string, value: unknown): object {
   return path
     .split('.')
@@ -35,7 +34,7 @@ Given('a config file with {string} set to {word}', function (this: AmazonWorld, 
 })
 
 Given('there is no config file', function () {
-  // Nothing to do: each scenario starts with a config path that has no file at it.
+  
 })
 
 Given(/^a config file containing (.+)$/, function (this: AmazonWorld, problem: string) {

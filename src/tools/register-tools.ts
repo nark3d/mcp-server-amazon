@@ -23,7 +23,6 @@ const REGISTRARS: Readonly<Record<ToolName, Registrar>> = {
   'get-orders-history': registerGetOrdersHistory,
 }
 
-/** Registers only the tools the config turns on. A tool that is off does not exist for the client. */
 export function registerTools(server: McpServer, configResult: ConfigResult, environment: Environment): void {
   const guard = guardFor(configResult, environment)
   const switches = configResult.ok ? configResult.config : SAFE_SWITCHES

@@ -27,6 +27,8 @@ user to do something.
   See [decision record 2](docs/adr/0002-settings-come-from-a-config-file.md).
 - Behaviour tests that start the real server and talk to it as an MCP client, written in Gherkin in `features/`.
   Why: the only tests were scripts that called live Amazon and printed ticks.
+- A lint rule that fails on any comment in the code. The comments the fork had added are gone.
+  Why: a comment says what the name should have said, and it goes stale when the code changes.
 - Lint, typecheck, unit tests and build run on every pull request, on Windows and Linux.
   Why: the project had no checks at all, so nothing stopped a change from breaking it.
 - ESLint with the [prickles.org](https://prickles.org) limits set as errors: short functions, small files, no
