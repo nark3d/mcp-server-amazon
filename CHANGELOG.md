@@ -27,6 +27,8 @@ user to do something.
   Why: disguising automated access is dishonest towards Amazon and puts the account at risk.
 - A robot check stops the call with a `robot-check` error. The server never answers one.
   Why: answering a robot check is exactly what the check exists to prevent.
+- The `robot-check` error tells the user to open Amazon in the login window and complete the check there.
+  Why: "try again later" left the user with nothing to do, and the check belongs to the person.
 - The browser is driven over a pipe and opens no debugging port.
   Why: any local program can connect to a debugging port and take over the signed-in browser.
 - A failed tool call is now an MCP error.

@@ -16,6 +16,12 @@ describe('refuseUnusable', () => {
     }).toThrow(expect.objectContaining({ code: 'robot-check' }))
   })
 
+  it('tells the user to complete a robot check in the login window', () => {
+    expect(() => {
+      refuseUnusable('robot-check')
+    }).toThrow(/Run the login command.*open Amazon in the login window.*complete the check/)
+  })
+
   it.each(['signed-in', 'other'] as const)('passes a page that is %s', kind => {
     expect(() => {
       refuseUnusable(kind)

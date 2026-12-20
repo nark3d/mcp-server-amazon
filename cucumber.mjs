@@ -4,6 +4,7 @@ const implementedFeatures = [
   'features/basket.feature',
   'features/search-and-details.feature',
   'features/orders.feature',
+  'features/resilience.feature',
 ]
 
 export default {
