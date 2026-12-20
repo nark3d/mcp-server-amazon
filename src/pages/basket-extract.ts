@@ -25,13 +25,11 @@ function saysEmpty(page: Elements): boolean {
   return page.find(EMPTY_BASKET_MARKERS).length > 0 || EMPTY_BASKET_WORDING.test(page.text())
 }
 
-/** No rows is only an empty basket when the page says so. Otherwise the layout has changed. */
 function emptyBasket(page: Elements): Basket {
   if (!saysEmpty(page)) throw pageChanged('basket', 'items')
   return EMPTY_BASKET
 }
 
-/** Every row becomes an item. A field that cannot be read is marked, and the row is kept. */
 function toItem(reader: PageReader, row: Elements, currency: Currency | undefined): BasketItem {
   return {
     asin: parseAsin(row.attr('data-asin')),
@@ -41,7 +39,6 @@ function toItem(reader: PageReader, row: Elements, currency: Currency | undefine
   }
 }
 
-/** Reads the basket page. The currency is the marketplace's, used when a price has no symbol. */
 export function extractBasket(html: string, currency?: Currency): Extracted<Basket> {
   const reader = new PageReader('basket')
   const page = parsePage(html)

@@ -14,7 +14,6 @@ function describeIssue(issue: ZodIssue): string {
   return `${names}: ${issue.message}`
 }
 
-/** Checks a config that has already been read. Unknown settings are refused, not ignored. */
 export function parseConfig(input: unknown): ConfigResult {
   const parsed = configSchema.safeParse(input)
   if (parsed.success) return { ok: true, config: parsed.data }

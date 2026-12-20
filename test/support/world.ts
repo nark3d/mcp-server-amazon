@@ -10,7 +10,6 @@ import { FakeAmazon } from './fake-amazon.js'
 
 export type CallOutcome = { kind: 'result'; result: CallToolResult } | { kind: 'rejected'; message: string }
 
-/** One scenario's server, client, config file and stand-in Amazon. */
 export class AmazonWorld extends World {
   readonly configFile = join(mkdtempSync(join(tmpdir(), 'mcp-amazon-')), 'config.json')
   readonly fakeAmazon = new FakeAmazon()

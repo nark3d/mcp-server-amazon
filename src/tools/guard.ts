@@ -16,7 +16,6 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** Wraps every tool: no valid config means no call to Amazon, and a failure is an MCP error. */
 export function guardFor(configResult: ConfigResult, environment: Environment): Guard {
   return run => async args => {
     if (!configResult.ok) return errorResult('not-configured', configResult.problem)

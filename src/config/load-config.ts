@@ -12,7 +12,6 @@ function readJson(path: string): ConfigResult | { ok: true; json: unknown } {
   }
 }
 
-/** Reads and checks the config file. A missing or invalid file is a result, not an exception. */
 export function loadConfig(path: string): ConfigResult {
   if (!existsSync(path)) {
     return { ok: false, problem: `There is no config file. Create ${path} containing at least ${EXAMPLE}` }

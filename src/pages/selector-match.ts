@@ -1,12 +1,10 @@
 import { eachElement, type Elements } from './html-scope.js'
 
-/** Where a value is read from: the text of an element, or one of its attributes. */
 export interface Source {
   readonly css: string
   readonly attribute?: string
 }
 
-/** Stands for the element being searched, for a value kept on the row itself. */
 export const SELF = ''
 
 export interface ValueMatch {
@@ -46,7 +44,6 @@ function valueOf(scope: Elements, source: Source): string {
   return raw.replace(/\s+/g, ' ').trim()
 }
 
-/** The first source in the list that gives a value wins. Later ones are fallbacks. */
 export function matchValue(scope: Elements, sources: readonly Source[]): ValueMatch | undefined {
   for (const [index, source] of sources.entries()) {
     const value = valueOf(scope, source)
@@ -55,7 +52,6 @@ export function matchValue(scope: Elements, sources: readonly Source[]): ValueMa
   return undefined
 }
 
-/** The first selector in the list that finds any element wins. Later ones are fallbacks. */
 export function matchElements(scope: Elements, selectors: readonly string[]): ElementsMatch | undefined {
   for (const [index, selector] of selectors.entries()) {
     const elements = eachElement(scope.find(selector))

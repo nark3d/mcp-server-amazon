@@ -12,13 +12,11 @@ export interface ElementsField {
   readonly selectors: readonly string[]
 }
 
-/** A field that was read with something other than its first selector. Worth a line in the log. */
 export interface FallbackUse {
   readonly field: string
   readonly selector: string
 }
 
-/** What an extractor returns: the domain value and the fallbacks it took to read it. */
 export interface Extracted<T> {
   readonly value: T
   readonly fallbacks: readonly FallbackUse[]
@@ -29,7 +27,6 @@ interface Match {
   readonly isFallback: boolean
 }
 
-/** Reads the fields of one page and remembers which fallback selectors were needed. */
 export class PageReader {
   private readonly used = new Map<string, FallbackUse>()
 

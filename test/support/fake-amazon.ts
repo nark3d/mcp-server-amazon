@@ -1,7 +1,6 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-/** A local stand-in for Amazon. In this slice it only counts the requests it gets. */
 export class FakeAmazon {
   requestCount = 0
   private readonly server: Server = createServer((_, response) => {
