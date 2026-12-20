@@ -1,8 +1,7 @@
 import * as cheerio from 'cheerio'
 import fs from 'fs'
-import puppeteer from 'puppeteer'
-import { USE_MOCKS, EXPORT_LIVE_SCRAPING_FOR_MOCKS, getAmazonDomain } from './config.js'
-import { createBrowserAndPage, getTimestamp, throwIfNotLoggedIn } from './utils.js'
+import { USE_MOCKS } from './config.js'
+import { createBrowserAndPage, throwIfNotLoggedIn } from './utils.js'
 
 const __dirname = new URL('.', import.meta.url).pathname
 
@@ -31,7 +30,7 @@ interface ProductDetails {
   mainImageBase64?: string
 }
 
-export async function getProductDetails(asin: string): Promise<ProductDetails> {
+export async function getProductDetails(asin: string, origin: string): Promise<ProductDetails> {
   if (!asin || asin.length !== 10) {
     throw new Error('Invalid ASIN provided. ASIN should be a 10-character string.')
   }
@@ -42,8 +41,7 @@ export async function getProductDetails(asin: string): Promise<ProductDetails> {
     const mockPath = `${__dirname}/../mocks/getProductDetails.html`
     html = fs.readFileSync(mockPath, 'utf-8')
   } else {
-    const domain = getAmazonDomain()
-    const url = `https://www.${domain}/-/en/gp/product/${asin}`
+    const url = `${origin}/-/en/gp/product/${asin}`
     console.error(`[INFO][get-product-details] Fetching product details from ${url}`)
 
     const { browser, page } = await createBrowserAndPage()
@@ -60,15 +58,6 @@ export async function getProductDetails(asin: string): Promise<ProductDetails> {
         await page.waitForSelector('#productTitle', { timeout: 10000 })
       } catch (e) {
         throw new Error('[INFO][get-product-details] Could not find product title. The product may not exist or be accessible.')
-      }
-
-      if (EXPORT_LIVE_SCRAPING_FOR_MOCKS) {
-        // Export the main product content to a mock file
-        const timestamp = getTimestamp()
-        const mockPath = `${__dirname}/../mocks/getProductDetails_${timestamp}.html`
-        const productHtml = await page.content()
-        fs.writeFileSync(mockPath, productHtml)
-        console.error(`[INFO][get-product-details] Exported product page HTML to ${mockPath}`)
       }
 
       // Get the HTML content after JavaScript execution
@@ -142,12 +131,6 @@ async function extractProductDetailsPageData($: cheerio.CheerioAPI, asin: string
       // FIXME: This is not supported yet by Claude Desktop client!! Uncomment when they implement it
       // console.error(`[INFO][get-product-details] Downloading main image from ${mainImageUrl}`)
       // mainImageBase64 = await downloadImageAsBase64(mainImageUrl)
-      // if (EXPORT_LIVE_SCRAPING_FOR_MOCKS) {
-      //   const timestamp = getTimestamp()
-      //   const mockPath = `${__dirname}/../mocks/getProductDetails_image_base64_${timestamp}.txt`
-      //   fs.writeFileSync(mockPath, mainImageBase64)
-      //   console.error(`[INFO][get-product-details] Exported main image base64 to ${mockPath}`)
-      // }
     }
   }
 
@@ -196,7 +179,7 @@ interface ProductSearchResult {
   productUrl?: string
 }
 
-export async function searchProducts(searchTerm: string): Promise<ProductSearchResult[]> {
+export async function searchProducts(searchTerm: string, origin: string): Promise<ProductSearchResult[]> {
   if (!searchTerm || searchTerm.trim().length === 0) {
     throw new Error('Search term is required and cannot be empty.')
   }
@@ -207,8 +190,7 @@ export async function searchProducts(searchTerm: string): Promise<ProductSearchR
     const mockPath = `${__dirname}/../mocks/searchProducts.html`
     html = fs.readFileSync(mockPath, 'utf-8')
   } else {
-    const domain = getAmazonDomain()
-    const url = `https://www.${domain}/s?k=${encodeURIComponent(searchTerm)}`
+    const url = `${origin}/s?k=${encodeURIComponent(searchTerm)}`
     console.error(`[INFO][search-products] Searching for products with term "${searchTerm}" from ${url}`)
 
     const { browser, page } = await createBrowserAndPage()
@@ -229,16 +211,6 @@ export async function searchProducts(searchTerm: string): Promise<ProductSearchR
         )
       }
 
-      if (EXPORT_LIVE_SCRAPING_FOR_MOCKS) {
-        // Export the search results content to a mock file
-        const timestamp = getTimestamp()
-        const searchResultsHtml = await page.$eval('.s-search-results', el => el.outerHTML)
-        const mockFileName = `searchProducts_${timestamp}.html`
-        const mockPath = `${__dirname}/../mocks/${mockFileName}`
-        fs.writeFileSync(mockPath, searchResultsHtml)
-        console.error(`[INFO][search-products] Exported search results HTML to ${mockPath}`)
-      }
-
       // Get the HTML content after JavaScript execution
       html = await page.content()
     } finally {
@@ -247,10 +219,10 @@ export async function searchProducts(searchTerm: string): Promise<ProductSearchR
   }
 
   const $ = cheerio.load(html)
-  return extractSearchResultsPageData($, searchTerm)
+  return extractSearchResultsPageData($, searchTerm, origin)
 }
 
-function extractSearchResultsPageData($: cheerio.CheerioAPI, searchTerm: string): ProductSearchResult[] {
+function extractSearchResultsPageData($: cheerio.CheerioAPI, searchTerm: string, origin: string): ProductSearchResult[] {
   const searchResults: ProductSearchResult[] = []
 
   // Find the search results using the actual Amazon structure
@@ -270,7 +242,7 @@ function extractSearchResultsPageData($: cheerio.CheerioAPI, searchTerm: string)
     const $item = $(element)
 
     try {
-      const productData = extractSearchResultSingleProductData($, $item)
+      const productData = extractSearchResultSingleProductData($, $item, origin)
       if (productData && productData.asin) {
         searchResults.push(productData)
         console.error(`[INFO][search-products] Extracted product ${index + 1}: ${productData.asin} - ${productData.title}`)
@@ -284,7 +256,7 @@ function extractSearchResultsPageData($: cheerio.CheerioAPI, searchTerm: string)
   return searchResults
 }
 
-function extractSearchResultSingleProductData($: cheerio.CheerioAPI, $item: cheerio.Cheerio<any>): ProductSearchResult | null {
+function extractSearchResultSingleProductData($: cheerio.CheerioAPI, $item: cheerio.Cheerio<any>, origin: string): ProductSearchResult | null {
   // Extract ASIN
   const asin = $item.attr('data-asin')
   if (!asin) {
@@ -336,8 +308,7 @@ function extractSearchResultSingleProductData($: cheerio.CheerioAPI, $item: chee
   const deliveryInfo = $item.find('div.udm-primary-delivery-message').text().trim() || undefined
 
   // Extract product URL
-  const domain = getAmazonDomain()
-  const productUrl = `https://www.${domain}/-/en/gp/product/${asin}`
+  const productUrl = `${origin}/-/en/gp/product/${asin}`
 
   return {
     asin,

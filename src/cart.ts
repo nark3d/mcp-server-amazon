@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio'
 import fs from 'fs'
-import { USE_MOCKS, EXPORT_LIVE_SCRAPING_FOR_MOCKS, getAmazonDomain } from './config.js'
-import { createBrowserAndPage, getTimestamp, throwIfNotLoggedIn } from './utils.js'
+import { USE_MOCKS } from './config.js'
+import { createBrowserAndPage, throwIfNotLoggedIn } from './utils.js'
 
 const __dirname = new URL('.', import.meta.url).pathname
 
@@ -31,15 +31,14 @@ interface CartContent {
 // Get Cart Content
 // ##################################
 
-export async function getCartContent(): Promise<CartContent> {
+export async function getCartContent(origin: string): Promise<CartContent> {
   let html: string
   if (USE_MOCKS) {
     console.error('[INFO][get-cart-content] Fetching cart content from mocks')
     const mockPath = `${__dirname}/../mocks/getCartContent.html`
     html = fs.readFileSync(mockPath, 'utf-8')
   } else {
-    const domain = getAmazonDomain()
-    const url = `https://www.${domain}/-/en/gp/cart/view.html?ref_=nav_cart`
+    const url = `${origin}/-/en/gp/cart/view.html?ref_=nav_cart`
     console.error(`[INFO][get-cart-content] Fetching cart content from ${url}`)
 
     const { browser, page } = await createBrowserAndPage()
@@ -56,15 +55,6 @@ export async function getCartContent(): Promise<CartContent> {
         await page.waitForSelector('#sc-active-cart', { timeout: 10000 })
       } catch (e) {
         throw new Error('[INFO][get-cart-content] Could not find cart container. Ensure you are logged in and the cart is accessible.')
-      }
-
-      if (EXPORT_LIVE_SCRAPING_FOR_MOCKS) {
-        // Export only the `#sc-active-cart` content to a mock file
-        const timestamp = getTimestamp()
-        const mockPath = `${__dirname}/../mocks/getCartContent_${timestamp}.html`
-        const cartHtml = await page.$eval('#sc-active-cart', el => el.outerHTML)
-        fs.writeFileSync(mockPath, cartHtml)
-        console.error(`[INFO][get-cart-content] Exported cart container HTML to ${mockPath}`)
       }
 
       // Get the HTML content after JavaScript execution
@@ -146,13 +136,11 @@ function extractCartPageData($: cheerio.CheerioAPI): CartContent {
 // Add to Cart
 // ##################################
 
-export async function addToCart(asin: string): Promise<{ success: boolean; message: string }> {
+export async function addToCart(asin: string, origin: string): Promise<{ success: boolean; message: string }> {
   if (!asin || asin.length !== 10) {
     throw new Error('Invalid ASIN provided. ASIN should be a 10-character string.')
   }
-
-  const domain = getAmazonDomain()
-  const url = `https://www.${domain}/-/en/gp/product/${asin}`
+  const url = `${origin}/-/en/gp/product/${asin}`
   console.error(`[INFO][add-to-cart] Adding product ${asin} to cart from ${url}`)
 
   const { browser, page } = await createBrowserAndPage()
@@ -229,9 +217,8 @@ export async function addToCart(asin: string): Promise<{ success: boolean; messa
 // Clear Cart
 // ##################################
 
-export async function clearCart() {
-  const domain = getAmazonDomain()
-  const url = `https://www.${domain}/-/en/gp/cart/view.html`
+export async function clearCart(origin: string) {
+  const url = `${origin}/-/en/gp/cart/view.html`
   console.error(`[INFO][clear-cart] Clearing cart at ${url}`)
 
   const { browser, page } = await createBrowserAndPage()
@@ -307,13 +294,11 @@ export async function clearCart() {
 // Remove a single item from Cart (by ASIN)
 // ##################################
 
-export async function removeFromCart(asin: string): Promise<{ success: boolean; message: string; itemsRemoved: number }> {
+export async function removeFromCart(asin: string, origin: string): Promise<{ success: boolean; message: string; itemsRemoved: number }> {
   if (!asin || asin.length !== 10) {
     throw new Error('Invalid ASIN provided. ASIN should be a 10-character string.')
   }
-
-  const domain = getAmazonDomain()
-  const url = `https://www.${domain}/-/en/gp/cart/view.html`
+  const url = `${origin}/-/en/gp/cart/view.html`
   console.error(`[INFO][remove-from-cart] Removing product ${asin} from cart at ${url}`)
 
   const { browser, page } = await createBrowserAndPage()

@@ -10,6 +10,11 @@ Feature: Search products and read product details on amazon.co.uk
     And every product has an ASIN, a title and a link
     And prices are given as an amount and the currency "GBP"
 
+  Scenario: Search goes to the configured marketplace
+    When a client calls "search-products" with search term "kettle"
+    Then every page request goes to "www.amazon.co.uk"
+    And every product link in the result starts with "https://www.amazon.co.uk/dp/"
+
   Scenario: Sponsored results are marked
     Given Amazon's results for "usb c cable" include a sponsored product
     When a client calls "search-products" with search term "usb c cable"
