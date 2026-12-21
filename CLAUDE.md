@@ -5,7 +5,8 @@ Guidance for an AI agent working in this repository.
 ## What this is
 
 An MCP server over stdio that lets an assistant search Amazon and change the signed-in account holder's basket by
-driving a real browser with Puppeteer. It never checks out. It is a fork of rigwild/mcp-server-amazon.
+driving a real browser with Puppeteer. Behind config switches it may set gift options and choose a saved delivery
+address inside checkout. It never pays. It is a fork of rigwild/mcp-server-amazon.
 
 ## Commands
 
@@ -27,11 +28,13 @@ pnpm smoke           # touches real Amazon. Only the account holder runs it
 - `src/pages`: per page, selectors in order of preference and a pure extractor (HTML in, domain type out)
 - `src/browser`: one shared browser on a persistent profile, a call queue, paced and retried page loads
 - `src/pacing`: the gap between pages, the hourly cap and `Retry-After`
-- `src/basket`: add, remove and clear, each checked by reading the basket before and after
+- `src/basket`: add, remove, clear and the gift tick, each checked by reading the basket before and after
+- `src/checkout`: the gate that refuses checkout addresses, gift options, delivery addresses, the checkout window
+- `src/diagnostics`: saving the pages the server reads, when the config asks
 - `src/tools`: one thin file per MCP tool, the registry that reads the config switches, the guard
 - `src/cli`: the login command
 - `test`: step definitions, the stand-in for Amazon, fixtures
-- `docs/adr`: decision records. `docs/plan`: the plan this work follows
+- `docs/adr`: decision records. `docs/plan`: the plan this work follows. `docs/assets`: the README's pictures
 
 ## Rules
 

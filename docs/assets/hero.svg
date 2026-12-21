@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="mcp-server-amazon. An assistant fills the basket. A person pays.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#131a2e"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff9900"/>
+      <stop offset="1" stop-color="#ffd27a"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.82" cy="0.45" r="0.5">
+      <stop offset="0" stop-color="#ff9900" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ff9900" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .sans { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; }
+    </style>
+  </defs>
+  <rect width="1280" height="380" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="380" rx="24" fill="url(#halo)"/>
+  <rect x="0.5" y="0.5" width="1279" height="379" rx="24" fill="none" stroke="#263149"/>
+
+  <text x="72" y="96" class="mono" font-size="20" fill="#ff9900" letter-spacing="2">MODEL CONTEXT PROTOCOL SERVER</text>
+  <text x="72" y="168" class="sans" font-size="64" font-weight="700" fill="#f5f7fb">mcp-server-amazon</text>
+  <text x="72" y="222" class="sans" font-size="30" fill="#b9c3d6">An assistant fills the basket. A person pays.</text>
+
+  <g class="mono" font-size="18">
+    <g transform="translate(72 268)">
+      <rect width="112" height="40" rx="20" fill="#1b2540" stroke="#31405f"/>
+      <text x="56" y="26" text-anchor="middle" fill="#dbe3f1">search</text>
+    </g>
+    <g transform="translate(196 268)">
+      <rect width="112" height="40" rx="20" fill="#1b2540" stroke="#31405f"/>
+      <text x="56" y="26" text-anchor="middle" fill="#dbe3f1">basket</text>
+    </g>
+    <g transform="translate(320 268)">
+      <rect width="190" height="40" rx="20" fill="#1b2540" stroke="#31405f"/>
+      <text x="95" y="26" text-anchor="middle" fill="#dbe3f1">gift messages</text>
+    </g>
+    <g transform="translate(522 268)">
+      <rect width="232" height="40" rx="20" fill="#1b2540" stroke="#31405f"/>
+      <text x="116" y="26" text-anchor="middle" fill="#dbe3f1">delivery addresses</text>
+    </g>
+    <g transform="translate(766 268)">
+      <rect width="158" height="40" rx="20" fill="#2a1d05" stroke="#ff9900"/>
+      <text x="79" y="26" text-anchor="middle" fill="#ffd27a">never pays</text>
+    </g>
+  </g>
+
+  <g transform="translate(1010 108)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 26 H30 L58 128 H170 L194 52 H44" stroke="url(#glow)" stroke-width="9"/>
+    <circle cx="74" cy="160" r="13" stroke="url(#glow)" stroke-width="9"/>
+    <circle cx="156" cy="160" r="13" stroke="url(#glow)" stroke-width="9"/>
+    <rect x="84" y="-8" width="62" height="50" rx="6" stroke="#f5f7fb" stroke-width="6"/>
+    <path d="M115 -8 V42 M84 12 H146" stroke="#f5f7fb" stroke-width="6"/>
+    <path d="M115 -8 C100 -30 84 -20 98 -8 M115 -8 C130 -30 146 -20 132 -8" stroke="#f5f7fb" stroke-width="6"/>
+  </g>
+</svg>
