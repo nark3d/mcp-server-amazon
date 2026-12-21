@@ -9,7 +9,7 @@ function fromAWindow(world: AmazonWorld): SeenRequest[] {
 }
 
 Then('a visible browser window is on the checkout that holds the message', function (this: AmazonWorld) {
-  textOf(this.outcome)
+  assert.ok(!anyText(this).startsWith('['), `${anyText(this)}\n${this.serverLog}`)
   const held = `/checkout/p/${String(this.fakeAmazon.shop.purchases.at(-1)?.id)}/gift`
   const shown = fromAWindow(this).map(request => request.url)
   assert.ok(shown.some(url => url.includes(held)), `the window asked for: ${JSON.stringify(shown)}`)
