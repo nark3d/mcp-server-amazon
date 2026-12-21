@@ -1,3 +1,10 @@
-export const WHERE_GIFT_OPTIONS_SHOW =
-  'The account holder can see them at checkout, under "Choose gift options". ' +
-  'The basket page shows only the "This will be a gift" tick.'
+const NO_CHECKOUT = 'The basket is empty, so there is no checkout to hold gift options.'
+
+export function whereGiftOptionsShow(checkout: string | null): string {
+  if (checkout === null) return NO_CHECKOUT
+  return (
+    `Amazon keeps a gift message only in the checkout it was saved in. The account holder pays from this one: ${checkout} ` +
+    'A checkout started from the basket does not have the message, and this one lapses after some hours. ' +
+    'A change to the basket starts a new checkout without the messages, so set gift options last.'
+  )
+}

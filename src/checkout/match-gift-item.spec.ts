@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseAsin } from '../domain/asin.js'
 import type { BasketItem } from '../domain/basket.js'
 import type { GiftOptions } from '../domain/gift-options.js'
-import { giftOptionsFor } from './match-gift-item.js'
+import { giftOptionsFor, hasGiftOptionsFor } from './match-gift-item.js'
 
 function onGiftPage(index: number, title: string, variant: string | null): GiftOptions {
   return { index, title, variant, isGift: true, message: null, wrap: { available: false } }
@@ -41,5 +41,15 @@ describe('giftOptionsFor', () => {
   it('refuses when it cannot tell which of two it is', () => {
     const find = (): unknown => giftOptionsFor(page, inBasket('Test Candle Set'))
     expect(find).toThrow(expect.objectContaining({ code: 'gift-item-not-found' }))
+  })
+})
+
+describe('hasGiftOptionsFor', () => {
+  it('says yes when exactly one item on the page matches', () => {
+    expect(hasGiftOptionsFor(page, inBasket('Test Mug'))).toBe(true)
+  })
+
+  it('says no when the page does not have the item', () => {
+    expect(hasGiftOptionsFor(page, inBasket('Test Kettle'))).toBe(false)
   })
 })

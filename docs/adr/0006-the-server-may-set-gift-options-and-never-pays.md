@@ -54,8 +54,8 @@ and the server uses that to go straight to the gift options page. If there is no
 with `checkout-stop`.
 
 Amazon moves on to the next step after gift options are saved. That request is refused too. The server then
-enters checkout afresh from the basket and reads back what Amazon kept. Reopening the checkout it saved into is
-not a check: that checkout held a message which a checkout started from the basket did not.
+opens the gift options page of the same checkout again and reads back what Amazon kept.
+[Record 8](0008-gift-options-live-in-one-checkout.md) says why it is the same checkout.
 
 A gift tool also checks the address of the page it is on before every click and before it types. Anywhere but
 the gift options page, it stops with `checkout-stop`.

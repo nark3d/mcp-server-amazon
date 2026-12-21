@@ -11,7 +11,7 @@ Feature: Set and read gift options
     Then the stand-in holds the gift message "Happy Christmas, with love" for "B0TESTAAA1"
     And the stand-in holds gift wrap for "B0TESTAAA1"
     And the reply says the message was saved and the wrap costs "£2.99"
-    And the reply says where the gift options can be seen
+    And the reply gives the checkout that holds the message, to pay from
 
   Scenario: The other item is left alone
     When a client sets the gift message "Happy Christmas, with love" with wrap for "B0TESTAAA1"
@@ -49,10 +49,27 @@ Feature: Set and read gift options
     When a client sets the gift message "For you" without wrap for "B0TESTAAA1"
     Then the call fails with error code "not-verified"
 
-  Scenario: Amazon keeps the message only in the checkout it was saved in
-    Given Amazon forgets gift messages when checkout is entered again
+  Scenario: A second message goes into the same checkout
     When a client sets the gift message "For you" without wrap for "B0TESTAAA1"
-    Then the call fails with error code "not-verified"
+    And a client sets the gift message "And for you" without wrap for "B0TESTAAA3"
+    Then the stand-in holds the gift message "For you" for "B0TESTAAA1"
+    And the stand-in holds the gift message "And for you" for "B0TESTAAA3"
+    And checkout was entered 1 time
+
+  Scenario: The checkout has lapsed
+    When a client sets the gift message "For you" without wrap for "B0TESTAAA1"
+    And the checkout lapses
+    And a client sets the gift message "And for you" without wrap for "B0TESTAAA3"
+    Then the stand-in holds the gift message "And for you" for "B0TESTAAA3"
+    And the reply gives the checkout that holds the message, to pay from
+    And checkout was entered 2 times
+
+  Scenario: The basket gained an item after the checkout was started
+    When a client sets the gift message "For you" without wrap for "B0TESTAAA1"
+    And a client calls "add-to-cart" with ASIN "B0TESTAAA5" and quantity 1
+    And a client sets the gift message "A late one" without wrap for "B0TESTAAA5"
+    Then the stand-in holds the gift message "A late one" for "B0TESTAAA5"
+    And checkout was entered 2 times
 
   Scenario: Amazon's page objects to the message
     Given Amazon's page objects to the gift message
@@ -77,11 +94,12 @@ Feature: Set and read gift options
       | a message of 241 characters    |
 
   Scenario: Read the gift options back
-    Given "B0TESTAAA1" has the gift message "For you" and gift wrap
-    When a client calls "get-gift-options"
+    When a client sets the gift message "For you" with wrap for "B0TESTAAA1"
+    And a client calls "get-gift-options"
     Then the reply gives "B0TESTAAA1" the gift message "For you" with wrap chosen
     And the reply says "B0TESTAAA3" is not a gift
-    And the reply says where the gift options can be seen
+    And the reply gives the checkout that holds the message, to pay from
+    And checkout was entered 1 time
     And only the gift options addresses of checkout were requested
 
   Scenario: The gift tools are off unless the config turns them on

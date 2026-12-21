@@ -2,6 +2,7 @@ import { homedir } from 'node:os'
 import { AmazonBrowser } from '../browser/amazon-browser.js'
 import { pacingLimits, retryPauses } from '../browser/manners.js'
 import type { BrowserSession } from '../browser/session.js'
+import { KeptCheckout } from '../checkout/kept-checkout.js'
 import { amazonOrigin } from '../config/amazon-origin.js'
 import { configPath } from '../config/config-path.js'
 import type { Config, ConfigResult } from '../config/config-schema.js'
@@ -16,6 +17,7 @@ export interface Site {
   readonly origin: string
   readonly marketplace: Marketplace
   readonly browser: AmazonBrowser
+  readonly checkout: KeptCheckout
 }
 
 export type SiteResult = { ok: true; site: Site } | { ok: false; problem: string }
@@ -31,5 +33,6 @@ export function siteFor(configResult: ConfigResult, environment: Environment, se
   const { config } = configResult
   const origin = amazonOrigin(config.domain, environment)
   const marketplace = marketplaceFor(config.domain, amazonOrigin(config.domain, {}))
-  return { ok: true, site: { config, origin, marketplace, browser: browserFor(config, environment, session) } }
+  const browser = browserFor(config, environment, session)
+  return { ok: true, site: { config, origin, marketplace, browser, checkout: new KeptCheckout() } }
 }

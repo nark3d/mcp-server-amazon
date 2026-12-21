@@ -6,8 +6,8 @@ import type { GiftOptions } from '../domain/gift-options.js'
 import type { Site } from '../tools/site.js'
 import { gateOf } from './block-checkout.js'
 import { giftOptionsFor } from './match-gift-item.js'
-import { openGiftOptions } from './open-gift-options.js'
-import { giftOptionsShown } from './read-gift-options.js'
+import { checkoutLink } from './open-gift-options.js'
+import { giftOptionsOfTheBasket } from './read-gift-options.js'
 
 export interface ItemGiftOptions extends Omit<GiftOptions, 'index'> {
   readonly asin: Asin
@@ -18,14 +18,18 @@ function forItem(shown: readonly GiftOptions[], item: BasketItem): ItemGiftOptio
   return { asin: item.asin, title, variant, isGift, message, wrap }
 }
 
-async function listInCheckout(tab: Tab, site: Site): Promise<ItemGiftOptions[]> {
-  const basket = await readBasket(tab, site)
-  if (basket.isEmpty) return []
-  await openGiftOptions(tab, site.origin)
-  const shown = await giftOptionsShown(tab, site)
-  return basket.items.map(item => forItem(shown, item))
+export interface CheckoutGiftOptions {
+  readonly items: ItemGiftOptions[]
+  readonly checkout: string | null
 }
 
-export function listGiftOptions(tab: Tab, site: Site): Promise<ItemGiftOptions[]> {
+async function listInCheckout(tab: Tab, site: Site): Promise<CheckoutGiftOptions> {
+  const basket = await readBasket(tab, site)
+  if (basket.isEmpty) return { items: [], checkout: null }
+  const shown = await giftOptionsOfTheBasket(tab, site, basket.items)
+  return { items: basket.items.map(item => forItem(shown, item)), checkout: checkoutLink(site) }
+}
+
+export function listGiftOptions(tab: Tab, site: Site): Promise<CheckoutGiftOptions> {
   return gateOf(tab.page).during('gift-options', () => listInCheckout(tab, site))
 }

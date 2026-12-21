@@ -151,8 +151,9 @@ user to do something.
   Why: the page can refuse a message for reasons of its own, and the tool pressed save regardless.
 - A `not-verified` reply from `set-gift-options` says what the page held afterwards and which checkout addresses were refused.
   Why: the first live failure gave nothing to go on.
-- `set-gift-options` checks its save by entering checkout afresh, not by reopening the checkout it saved into.
-  Why: the checkout it saved into held the message and the tool said "saved", while a checkout started from the basket still showed Amazon's default message.
+- The gift tools keep to one checkout and give its link in their replies. `set-gift-options` checks its save in that checkout. A lapsed checkout, or one that no longer matches the basket, is replaced by a new one.
+  Why: Amazon keeps a gift message only in the checkout it was saved in. Each call started a new checkout, so a second message lost the first and the account holder's own checkout showed Amazon's default. For a day the tool checked a fresh checkout instead and so could never succeed.
+  See [decision record 8](docs/adr/0008-gift-options-live-in-one-checkout.md).
 - The gift tools enter checkout by its entry address. They no longer press "Proceed to checkout".
   Why: on amazon.co.uk that button leads to an upsell page first. It was not an allowed address, so the gate refused it and the tools stopped.
 - A `checkout-stop` error names the address that was refused.

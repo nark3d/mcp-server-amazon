@@ -1,4 +1,5 @@
-import { keepGiftOptions } from './gift-state.js'
+import { newPurchase, type Purchase } from './gift-state.js'
+
 export interface BasketLine {
   readonly asin: string
   readonly title: string
@@ -56,11 +57,9 @@ export class Shop {
   ignoresGiftTick = false
   readonly gifts = new Set<string>()
   readonly withoutGiftBox = new Set<string>()
-  readonly giftMessages = new Map<string, string>()
-  readonly wraps = new Set<string>()
+  readonly purchases: Purchase[] = []
   readonly withoutWrap = new Set<string>()
   keepsGiftOptions = true
-  forgetsGiftMessagesOnEntry = false
   objectsToGiftMessages = false
   checkoutLanding: CheckoutLanding = 'gift-options'
   readonly products = new Map<string, FakeProduct>()
@@ -97,8 +96,18 @@ export class Shop {
     else this.gifts.delete(asin)
   }
 
-  saveGiftOptions(saved: readonly SavedGiftOptions[]): void {
-    keepGiftOptions(this, saved)
+  get giftMessages(): ReadonlyMap<string, string> {
+    return this.purchases.at(-1)?.messages ?? new Map<string, string>()
+  }
+
+  get wraps(): ReadonlySet<string> {
+    return this.purchases.at(-1)?.wraps ?? new Set<string>()
+  }
+
+  startPurchase(): Purchase {
+    const purchase = newPurchase(this.purchases.length + 1, this.basket)
+    this.purchases.push(purchase)
+    return purchase
   }
 
   remove(asin: string): void {

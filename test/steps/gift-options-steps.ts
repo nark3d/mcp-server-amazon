@@ -50,12 +50,22 @@ Given('Amazon does not keep gift options', function (this: AmazonWorld) {
   this.fakeAmazon.shop.keepsGiftOptions = false
 })
 
-Given('Amazon forgets gift messages when checkout is entered again', function (this: AmazonWorld) {
-  this.fakeAmazon.shop.forgetsGiftMessagesOnEntry = true
+Given('the checkout lapses', function (this: AmazonWorld) {
+  for (const purchase of this.fakeAmazon.shop.purchases) purchase.hasLapsed = true
 })
 
-Given('{string} has the gift message {string} and gift wrap', function (this: AmazonWorld, asin: string, message: string) {
-  this.fakeAmazon.shop.saveGiftOptions([{ asin, isGift: true, message, wrap: true }])
+function checkoutLink(world: AmazonWorld): string {
+  return `/checkout/p/${String(world.fakeAmazon.shop.purchases.at(-1)?.id)}/gift`
+}
+
+Then('checkout was entered {int} time(s)', function (this: AmazonWorld, times: number) {
+  const entries = this.fakeAmazon.requests.filter(request => request.path === '/checkout/entry/cart')
+  assert.equal(entries.length, times)
+})
+
+Then('the reply gives the checkout that holds the message, to pay from', function (this: AmazonWorld) {
+  assert.ok(anyText(this).includes(checkoutLink(this)), anyText(this))
+  assert.match(anyText(this), /pays? from/)
 })
 
 Then('the stand-in holds the gift message {string} for {string}', function (this: AmazonWorld, message: string, asin: string) {
@@ -81,10 +91,6 @@ Then('the reply says the message was saved and the wrap costs {string}', functio
 
 Then('the reply says wrap is not available for this item', function (this: AmazonWorld) {
   assert.match(anyText(this), /Gift wrap is not available for this item/)
-})
-
-Then('the reply says where the gift options can be seen', function (this: AmazonWorld) {
-  assert.match(anyText(this), /Choose gift options/)
 })
 
 Then('only the gift options addresses of checkout were requested', function (this: AmazonWorld) {
