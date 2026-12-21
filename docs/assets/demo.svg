@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-label="An illustration of a session. The user asks for two candle gift sets. The assistant searches, adds two and checks the basket. The user asks for a gift message. The assistant saves it and opens the checkout in a window, where the server stops.">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; }
+      .row { animation-duration: 26s; animation-iteration-count: infinite; animation-timing-function: linear; }
+      .r1 { animation-name: k1 } .r2 { animation-name: k2 } .r3 { animation-name: k3 } .r4 { animation-name: k4 }
+      .r5 { animation-name: k5 } .r6 { animation-name: k6 } .r7 { animation-name: k7 } .r8 { animation-name: k8 }
+      @keyframes k1 { 0%, 2% { opacity: 0 } 4%, 96% { opacity: 1 } 100% { opacity: 0 } }
+      @keyframes k2 { 0%, 10% { opacity: 0 } 12%, 96% { opacity: 1 } 100% { opacity: 0 } }
+      @keyframes k3 { 0%, 18% { opacity: 0 } 20%, 96% { opacity: 1 } 100% { opacity: 0 } }
+      @keyframes k4 { 0%, 27% { opacity: 0 } 29%, 96% { opacity: 1 } 100% { opacity: 0 } }
+      @keyframes k5 { 0%, 39% { opacity: 0 } 41%, 96% { opacity: 1 } 100% { opacity: 0 } }
+      @keyframes k6 { 0%, 48% { opacity: 0 } 50%, 96% { opacity: 1 } 100% { opacity: 0 } }
+      @keyframes k7 { 0%, 56% { opacity: 0 } 58%, 96% { opacity: 1 } 100% { opacity: 0 } }
+      @keyframes k8 { 0%, 65% { opacity: 0 } 67%, 96% { opacity: 1 } 100% { opacity: 0 } }
+      @media (prefers-reduced-motion: reduce) { .row { animation: none } }
+    </style>
+  </defs>
+
+  <rect width="1000" height="640" rx="18" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="999" height="639" rx="18" fill="none" stroke="#30363d"/>
+  <path d="M0 18 A18 18 0 0 1 18 0 H982 A18 18 0 0 1 1000 18 V48 H0 Z" fill="#161b22"/>
+  <circle cx="28" cy="24" r="6" fill="#ff5f57"/>
+  <circle cx="50" cy="24" r="6" fill="#febc2e"/>
+  <circle cx="72" cy="24" r="6" fill="#28c840"/>
+  <text x="500" y="30" text-anchor="middle" class="sans" font-size="14" fill="#8b949e">an assistant with mcp-server-amazon connected</text>
+
+  <g class="row r1">
+    <rect x="300" y="72" width="664" height="52" rx="14" fill="#1f6feb"/>
+    <text x="322" y="104" class="sans" font-size="17" fill="#ffffff">Find a scented candle gift set under £25 and put two in the basket.</text>
+  </g>
+
+  <g class="row r2 mono" font-size="15">
+    <rect x="36" y="142" width="760" height="40" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="52" y="167" fill="#ff9900">search-products</text>
+    <text x="206" y="167" fill="#c9d1d9">"scented candle gift set"</text>
+    <text x="780" y="167" text-anchor="end" fill="#3fb950">16 results</text>
+  </g>
+
+  <g class="row r3 mono" font-size="15">
+    <rect x="36" y="190" width="760" height="40" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="52" y="215" fill="#ff9900">add-to-cart</text>
+    <text x="170" y="215" fill="#c9d1d9">B0EXAMPLE1 × 2</text>
+    <text x="780" y="215" text-anchor="end" fill="#3fb950">basket read: 0, then 2</text>
+  </g>
+
+  <g class="row r4">
+    <rect x="36" y="246" width="700" height="76" rx="14" fill="#21262d"/>
+    <text x="58" y="277" class="sans" font-size="17" fill="#e6edf3">Two of the Fresh Falls candle set are in the basket.</text>
+    <text x="58" y="303" class="sans" font-size="17" fill="#e6edf3">Subtotal £39.98, arriving by 23 December.</text>
+  </g>
+
+  <g class="row r5">
+    <rect x="252" y="342" width="712" height="52" rx="14" fill="#1f6feb"/>
+    <text x="274" y="374" class="sans" font-size="17" fill="#ffffff">It's a present. Add the message "Happy Christmas, love from all of us".</text>
+  </g>
+
+  <g class="row r6 mono" font-size="15">
+    <rect x="36" y="412" width="760" height="40" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="52" y="437" fill="#ff9900">set-gift-options</text>
+    <text x="216" y="437" fill="#c9d1d9">B0EXAMPLE1</text>
+    <text x="780" y="437" text-anchor="end" fill="#3fb950">message saved and read back</text>
+  </g>
+
+  <g class="row r7 mono" font-size="15">
+    <rect x="36" y="460" width="760" height="40" rx="8" fill="#161b22" stroke="#ff9900"/>
+    <text x="52" y="485" fill="#ff9900">open-checkout-window</text>
+    <text x="780" y="485" text-anchor="end" fill="#ffd27a">window open. The server stops here.</text>
+  </g>
+
+  <g class="row r8">
+    <rect x="36" y="516" width="700" height="76" rx="14" fill="#21262d"/>
+    <text x="58" y="547" class="sans" font-size="17" fill="#e6edf3">The message is saved. The checkout is open in a window.</text>
+    <text x="58" y="573" class="sans" font-size="17" fill="#e6edf3">Paying is yours to do.</text>
+  </g>
+
+  <text x="964" y="622" text-anchor="end" class="sans" font-size="12" fill="#6e7681">An illustration, not a recording. The product and the ASIN are made up.</text>
+</svg>

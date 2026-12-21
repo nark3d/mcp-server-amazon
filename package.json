@@ -1,7 +1,7 @@
 {
   "name": "mcp-server-amazon",
   "private": true,
-  "description": "Amazon Model Context Protocol Server",
+  "description": "An MCP server that lets an AI assistant search Amazon and fill the basket. A person pays.",
   "version": "1.0.0",
   "main": "./build/index.js",
   "type": "module",
