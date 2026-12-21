@@ -148,6 +148,8 @@ user to do something.
 
 ### Fixed
 
+- Closing the browser waits until its process has gone.
+  Why: the checkout window starts a visible browser on the profile straight after the headless one closes. On Linux the new browser found the old one still leaving, handed over to it and exited, so the tool failed.
 - `set-gift-options` waits for Amazon's answer to the save itself before it reads the page back.
   Why: it took the first reply of any kind for the save. Amazon's pages send tracking pings all the time, so the tool moved on and cut the real save off.
 - `set-gift-options` stops with `gift-message-refused` when Amazon's page shows a warning under the message.
