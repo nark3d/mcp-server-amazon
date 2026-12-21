@@ -1,5 +1,11 @@
 import { insideScript, page, SIGNED_IN_GREETING } from './layout.js'
+import type { Purchase } from './gift-state.js'
 import type { BasketLine, Shop } from './shop.js'
+
+interface Checkout {
+  readonly shop: Shop
+  readonly purchase: Purchase
+}
 
 const SAVE_SCRIPT = `
   document.addEventListener('input', event => {
@@ -23,39 +29,36 @@ const SAVE_SCRIPT = `
   })
 `
 
-function wrapBox(held: BasketLine, index: number, shop: Shop): string {
+function wrapBox(held: BasketLine, index: number, { shop, purchase }: Checkout): string {
   if (shop.withoutWrap.has(held.asin)) return ''
-  const checked = shop.wraps.has(held.asin) ? ' checked=""' : ''
+  const checked = purchase.wraps.has(held.asin) ? ' checked=""' : ''
   return `<div class="a-checkbox a-checkbox-fancy"><label for="gift-wrap-checkbox-${String(index)}">
     <input id="gift-wrap-checkbox-${String(index)}" type="checkbox" name="wrap.${String(index)}" value="0#4"${checked}>
     <span class="a-label a-checkbox-label"><span> Wrap in a gift bag (100% recycled) – <span>£2.99</span> </span></span></label></div>`
 }
 
-function optionsBox(held: BasketLine, index: number, shop: Shop): string {
-  const message = shop.giftMessages.get(held.asin) ?? 'Enjoy your gift!'
+function optionsBox(held: BasketLine, index: number, checkout: Checkout): string {
+  const message = checkout.purchase.messages.get(held.asin) ?? 'Enjoy your gift!'
   return `<div id="gift-options-box-${String(index)}" class="a-section">
     <textarea maxlength="240" id="message-area-${String(index)}" rows="4" name="message.${String(index)}">${message}</textarea>
     <input type="text" value="Test Person" id="gift-message-sender-input-${String(index)}" name="senderName.${String(index)}">
     <div id="message-length-warning-${String(index)}" class="a-section aok-hidden">Message and sender name are too long</div>
-    ${wrapBox(held, index, shop)}</div>`
+    ${wrapBox(held, index, checkout)}</div>`
 }
 
-function giftItem(held: BasketLine, index: number, shop: Shop): string {
-  const checked = shop.gifts.has(held.asin) ? ' checked=""' : ''
+function giftItem(held: BasketLine, index: number, checkout: Checkout): string {
+  const checked = checkout.shop.gifts.has(held.asin) ? ' checked=""' : ''
   return `<div id="item-${String(index)}" class="a-section" data-fake-asin="${held.asin}">
     <span data-testid=""><span class="a-truncate"><span class="a-truncate-full">${held.title}</span></span></span>
     <label for="toggle-gift-item-checkbox-${String(index)}"><input id="toggle-gift-item-checkbox-${String(index)}"
       type="checkbox" name="includeReceipt.${String(index)}" value="1"${checked}><span> This item is a gift. </span></label>
-    ${optionsBox(held, index, shop)}</div>`
+    ${optionsBox(held, index, checkout)}</div>`
 }
 
-export function inCheckoutOrder(shop: Shop): BasketLine[] {
-  return [...shop.basket].reverse()
-}
-
-export function giftOptionsPage(shop: Shop, base: string): string {
-  const items = inCheckoutOrder(shop)
-  const rows = items.map((held, index) => giftItem(held, index, shop)).join('')
+export function giftOptionsPage(shop: Shop, purchase: Purchase): string {
+  const items = [...purchase.lines].reverse()
+  const base = `/checkout/p/${purchase.id}`
+  const rows = items.map((held, index) => giftItem(held, index, { shop, purchase })).join('')
   const settings = `const BASE = ${insideScript(base)}; const COUNT = ${String(items.length)}; const OBJECTS = ${String(shop.objectsToGiftMessages)};`
   return page(`${SIGNED_IN_GREETING}<h2>Choose gift options</h2>
     <div id="checkout-gift-options-panel"><form id="main-continue-form" onsubmit="return false">${rows}</form>

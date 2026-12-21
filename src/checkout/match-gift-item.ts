@@ -24,6 +24,10 @@ function candidatesFor(page: readonly GiftOptions[], item: BasketItem): GiftOpti
   return sameTitle.length > 1 ? sameTitle.filter(options => hasTheSameVariant(options, item)) : sameTitle
 }
 
+export function hasGiftOptionsFor(page: readonly GiftOptions[], item: BasketItem): boolean {
+  return candidatesFor(page, item).length === 1
+}
+
 export function giftOptionsFor(page: readonly GiftOptions[], item: BasketItem): GiftOptions {
   const candidates = candidatesFor(page, item)
   const only = candidates.at(0)

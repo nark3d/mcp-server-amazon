@@ -44,6 +44,12 @@ The server never pays. Its browser refuses every checkout address. With `basket.
 tools may open the gift options step of checkout, and the payment and order pages stay refused.
 [Decision record 6](docs/adr/0006-the-server-may-set-gift-options-and-never-pays.md) says how.
 
+Amazon keeps a gift message only in the checkout it was saved in. The server keeps to one checkout and gives its
+link in every gift reply. The account holder pays from that link. A checkout started from the basket does not have
+the messages. Amazon lets this browser into checkout only when the password was typed in the last 15 minutes, so
+the login command is run shortly before the gift tools are used.
+[Decision record 8](docs/adr/0008-gift-options-live-in-one-checkout.md) says why.
+
 ## Install
 
 Node 20 or later and [pnpm](https://pnpm.io) are needed.
@@ -138,8 +144,8 @@ Restart the assistant afterwards. Any other MCP client that can start a stdio se
 | `remove-from-cart` | Removes one ASIN and leaves the rest alone |
 | `clear-cart` | Empties the basket. Only there when `basket.allowClear` is `true` |
 | `mark-as-gift` | Ticks or unticks "This will be a gift" for one ASIN. Only there when `basket.allowGiftOptions` is `true` |
-| `set-gift-options` | Sets the gift message and gift wrap for one ASIN, saves and stops. Same switch |
-| `get-gift-options` | Reads the gift flag, message and wrap Amazon holds for each basket item. Same switch |
+| `set-gift-options` | Sets the gift message and gift wrap for one ASIN, saves and stops. The reply gives the checkout link to pay from. Same switch |
+| `get-gift-options` | Reads the gift flag, message and wrap for each basket item, with the checkout link that holds them. Same switch |
 | `get-orders-history` | Recent orders |
 
 A failed call is an MCP error that starts with a code, such as `[signed-out]`, `[robot-check]`,

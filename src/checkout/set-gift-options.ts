@@ -9,8 +9,8 @@ import { gateOf } from './block-checkout.js'
 import { whereItStopped } from './checkout-rules.js'
 import { fillGiftOptions, saveGiftOptions, type GiftChoice } from './fill-gift-options.js'
 import { giftOptionsFor } from './match-gift-item.js'
-import { openGiftOptions } from './open-gift-options.js'
-import { giftOptionsShown } from './read-gift-options.js'
+import { reopenGiftOptions } from './open-gift-options.js'
+import { giftOptionsOfTheBasket, giftOptionsShown } from './read-gift-options.js'
 
 export interface GiftRequest extends GiftChoice {
   readonly asin: Asin
@@ -31,7 +31,7 @@ function isKept(saved: GiftOptions, request: GiftRequest): boolean {
 
 function whatWasSeen(saved: GiftOptions, refused: readonly string[]): string {
   const held = saved.message === null ? 'no message' : `the message "${saved.message}"`
-  return `After saving, a checkout entered afresh held ${held}. Checkout addresses refused on the way: ${whereItStopped(refused)}.`
+  return `After saving, the checkout held ${held}. Checkout addresses refused on the way: ${whereItStopped(refused)}.`
 }
 
 function refuseIfNotKept(saved: GiftOptions, request: GiftRequest, refused: readonly string[]): void {
@@ -46,11 +46,11 @@ export function itemIn(basket: Basket, asin: Asin): BasketItem {
 }
 
 async function setInCheckout(tab: Tab, site: Site, request: GiftRequest): Promise<GiftOptions> {
-  const item = itemIn(await readBasket(tab, site), request.asin)
-  await openGiftOptions(tab, site.origin)
-  await fillGiftOptions(tab.page, giftOptionsFor(await giftOptionsShown(tab, site), item), request)
+  const basket = await readBasket(tab, site)
+  const item = itemIn(basket, request.asin)
+  await fillGiftOptions(tab.page, giftOptionsFor(await giftOptionsOfTheBasket(tab, site, basket.items), item), request)
   await saveGiftOptions(tab.page)
-  await openGiftOptions(tab, site.origin)
+  await reopenGiftOptions(tab, site)
   const saved = giftOptionsFor(await giftOptionsShown(tab, site), item)
   refuseIfNotKept(saved, request, gateOf(tab.page).refused)
   return saved
