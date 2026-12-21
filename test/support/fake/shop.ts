@@ -60,6 +60,8 @@ export class Shop {
   readonly purchases: Purchase[] = []
   readonly withoutWrap = new Set<string>()
   keepsGiftOptions = true
+  keepsDeliveryAddresses = true
+  addressBook: string[] = ['Test Person, 1 Test Street, Testtown, TE1 1ST']
   objectsToGiftMessages = false
   checkoutLanding: CheckoutLanding = 'gift-options'
   readonly products = new Map<string, FakeProduct>()
@@ -102,6 +104,14 @@ export class Shop {
 
   get wraps(): ReadonlySet<string> {
     return this.purchases.at(-1)?.wraps ?? new Set<string>()
+  }
+
+  deliveryOf(asin: string): string {
+    return this.purchases.at(-1)?.deliveries.get(asin) ?? this.homeAddress
+  }
+
+  get homeAddress(): string {
+    return this.addressBook.at(0) ?? ''
   }
 
   startPurchase(): Purchase {

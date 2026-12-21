@@ -8,7 +8,7 @@ describe('parseConfig', () => {
       config: {
         domain: 'amazon.co.uk',
         ordering: { enabled: false },
-        basket: { allowClear: false, allowGiftOptions: false },
+        basket: { allowClear: false, allowGiftOptions: false, allowDeliveryAddresses: false },
         orders: { enabled: true, includeDeliveryAddress: false },
         pacing: { minGapSeconds: 3, maxPagesPerHour: 60 },
         diagnostics: { savePages: false },

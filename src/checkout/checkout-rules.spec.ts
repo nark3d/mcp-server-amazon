@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { deliveryAddressesUrl, isDeliveryAddressesPage, isSavingADeliveryAddress } from './checkout-rules.js'
 import { isSavingGiftOptions, isStillWith } from './checkout-rules.js'
 import { checkoutEntryUrl, giftOptionsUrl, isGiftOptionsPage, mayPass, purchaseIn, whereItStopped } from './checkout-rules.js'
 
@@ -111,5 +112,26 @@ describe('isStillWith', () => {
 
   it.each([`${SITE}/gp/cart/view.html`, `${SITE}/checkout/p/p-000-0000000-0000002/gift`])('is false for %s', url => {
     expect(isStillWith(url, PURCHASE)).toBe(false)
+  })
+})
+
+describe('the delivery addresses step', () => {
+  const page = deliveryAddressesUrl(SITE, PURCHASE)
+  const save = `${SITE}/checkout/p/${PURCHASE}/set/ship-to-multi?pipelineType=Chewbacca`
+
+  it('is opened by its own address in the purchase', () => {
+    expect(page).toBe(`${SITE}/checkout/p/${PURCHASE}/itemselect?pipelineType=Chewbacca&useCase=multiAddress`)
+    expect(isDeliveryAddressesPage(page)).toBe(true)
+    expect(isSavingADeliveryAddress(save)).toBe(true)
+  })
+
+  it('lets its page and its save through only for the delivery address tools', () => {
+    expect([page, save].map(url => mayPass(url, 'delivery-addresses'))).toEqual([true, true])
+    expect([page, save].map(url => mayPass(url, 'gift-options'))).toEqual([false, false])
+    expect([page, save].map(url => mayPass(url, 'none'))).toEqual([false, false])
+  })
+
+  it.each(['spc', 'pay', 'address/shiptodestination', 'gift-options', 'set/split-line-item'])('still refuses %s', step => {
+    expect(mayPass(`${SITE}/checkout/p/${PURCHASE}/${step}`, 'delivery-addresses')).toBe(false)
   })
 })

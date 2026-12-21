@@ -43,6 +43,9 @@ user to do something.
 
 ### Added
 
+- `get-delivery-addresses` reads the address each basket item will be delivered to and the addresses saved in the address book. `set-delivery-address` sends one item to one of those saved addresses, named by words from it, and checks the choice by reading the page again. Both are there when the new switch `basket.allowDeliveryAddresses` is on.
+  Why: presents in one order go to different people. Without this the account holder had to match every item to an address by hand at checkout.
+  See [decision record 10](docs/adr/0010-the-server-may-choose-a-saved-delivery-address.md).
 - `open-checkout-window` opens a window of the server's own browser at the checkout that holds the gift options. The account holder pays there. The server types and clicks nothing in it, and the other tools fail with `checkout-window-open` until it is closed. It is there when `basket.allowGiftOptions` is on.
   Why: Amazon keeps a gift message only in the checkout it was saved in, and a link to that checkout opened in another browser went to the basket. Without a window on the server's browser the saved message could not reach an order.
   See [decision record 9](docs/adr/0009-the-account-holder-pays-in-a-window-of-the-servers-browser.md).
@@ -149,7 +152,7 @@ user to do something.
 ### Fixed
 
 - Closing the browser waits until its process has gone.
-  Why: the checkout window starts a visible browser on the profile straight after the headless one closes. On Linux the new browser found the old one still leaving, handed over to it and exited, so the tool failed.
+  Why: the checkout window starts a visible browser on the profile straight after the headless one closes, and two browsers cannot share a profile.
 - `set-gift-options` waits for Amazon's answer to the save itself before it reads the page back.
   Why: it took the first reply of any kind for the save. Amazon's pages send tracking pings all the time, so the tool moved on and cut the real save off.
 - `set-gift-options` stops with `gift-message-refused` when Amazon's page shows a warning under the message.

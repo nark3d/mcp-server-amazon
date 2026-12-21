@@ -1,16 +1,19 @@
-export type CheckoutAccess = 'none' | 'gift-options'
+export type CheckoutAccess = 'none' | 'gift-options' | 'delivery-addresses'
 
 export const CHECKOUT_AREA = ['*/gp/buy/*', '*/checkout/*'] as const
 
 const PURCHASE = /^\/checkout\/p\/(p-[\d-]+)\//
 const GIFT_OPTIONS_PAGE = /^\/checkout\/p\/p-[\d-]+\/gift$/
 const SAVING_GIFT_OPTIONS = /^\/checkout\/p\/p-[\d-]+\/gift-options$/
+const DELIVERY_ADDRESSES_PAGE = /^\/checkout\/p\/p-[\d-]+\/itemselect$/
+const SAVING_A_DELIVERY_ADDRESS = /^\/checkout\/p\/p-[\d-]+\/set\/ship-to-multi$/
 const SIGN_IN_AREA = '/ap/'
 const WAY_IN_FROM_THE_BASKET = /^\/checkout\/entry\/cart$/
 
 const OPEN_TO: Readonly<Record<CheckoutAccess, readonly RegExp[]>> = {
   none: [],
   'gift-options': [WAY_IN_FROM_THE_BASKET, GIFT_OPTIONS_PAGE, SAVING_GIFT_OPTIONS],
+  'delivery-addresses': [WAY_IN_FROM_THE_BASKET, GIFT_OPTIONS_PAGE, DELIVERY_ADDRESSES_PAGE, SAVING_A_DELIVERY_ADDRESS],
 }
 
 function pathOf(url: string): string {
@@ -53,4 +56,16 @@ export function whereItStopped(refused: readonly string[]): string {
 
 export function isSavingGiftOptions(url: string): boolean {
   return SAVING_GIFT_OPTIONS.test(pathOf(url))
+}
+
+export function isDeliveryAddressesPage(url: string): boolean {
+  return DELIVERY_ADDRESSES_PAGE.test(pathOf(url))
+}
+
+export function isSavingADeliveryAddress(url: string): boolean {
+  return SAVING_A_DELIVERY_ADDRESS.test(pathOf(url))
+}
+
+export function deliveryAddressesUrl(origin: string, purchase: string): string {
+  return `${origin}/checkout/p/${purchase}/itemselect?pipelineType=Chewbacca&useCase=multiAddress`
 }

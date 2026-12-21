@@ -47,7 +47,10 @@ tools may open the gift options step of checkout, and the payment and order page
 Amazon keeps a gift message only in the checkout it was saved in. The server keeps to one checkout and gives its
 link in every gift reply. Another browser cannot open that checkout, so `open-checkout-window` opens it in a window
 of the server's own browser and the account holder pays there. The server types and clicks nothing in that window.
-A checkout started from the basket does not have the messages. Amazon lets this browser into checkout only when the password was typed in the last 15 minutes, so
+A checkout started from the basket does not have the messages.
+
+With `basket.allowDeliveryAddresses` on, the server may also open the page of checkout that sends items to more than
+one address and choose a saved address for an item. That choice is kept in the same checkout as the gift messages. Amazon lets this browser into checkout only when the password was typed in the last 15 minutes, so
 the login command is run shortly before the gift tools are used.
 [Decision record 8](docs/adr/0008-gift-options-live-in-one-checkout.md) says why.
 
@@ -80,7 +83,7 @@ are refused. Everything else has a safe default:
 {
   "domain": "amazon.co.uk",
   "ordering": { "enabled": false },
-  "basket": { "allowClear": false, "allowGiftOptions": false },
+  "basket": { "allowClear": false, "allowGiftOptions": false, "allowDeliveryAddresses": false },
   "orders": { "enabled": true, "includeDeliveryAddress": false },
   "pacing": { "minGapSeconds": 3, "maxPagesPerHour": 60 }
 }
@@ -90,6 +93,7 @@ are refused. Everything else has a safe default:
 | --- | --- |
 | `ordering.enabled` | Nothing yet. There is no purchase tool. [Decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md) says why |
 | `basket.allowClear` | Adds the `clear-cart` tool |
+| `basket.allowDeliveryAddresses` | Adds the `get-delivery-addresses` and `set-delivery-address` tools |
 | `basket.allowGiftOptions` | Adds the `mark-as-gift`, `set-gift-options`, `get-gift-options` and `open-checkout-window` tools |
 | `orders.enabled` | Set to `false` to take `get-orders-history` away |
 | `orders.includeDeliveryAddress` | Adds the delivery name and address to each order |
@@ -148,6 +152,8 @@ Restart the assistant afterwards. Any other MCP client that can start a stdio se
 | `set-gift-options` | Sets the gift message and gift wrap for one ASIN, saves and stops. Same switch |
 | `get-gift-options` | Reads the gift flag, message and wrap for each basket item, with the checkout link that holds them. Same switch |
 | `open-checkout-window` | Opens a visible window at the checkout that holds the gift options, for the account holder to pay from. Same switch |
+| `get-delivery-addresses` | Reads the address each basket item goes to and the saved addresses. Only there when `basket.allowDeliveryAddresses` is `true` |
+| `set-delivery-address` | Sends one ASIN to one saved address, named by words from it. The server types no address. Same switch |
 | `get-orders-history` | Recent orders |
 
 A failed call is an MCP error that starts with a code, such as `[signed-out]`, `[robot-check]`,

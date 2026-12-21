@@ -16,6 +16,8 @@ export type ToolErrorCode =
   | 'gift-message-refused'
   | 'no-checkout'
   | 'checkout-window-open'
+  | 'address-not-found'
+  | 'delivery-item-not-found'
 
 export class ToolError extends Error {
   constructor(
