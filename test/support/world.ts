@@ -15,6 +15,15 @@ import type { SpacedCheckout } from './spaced-checkout.js'
 export type CallOutcome = { kind: 'result'; result: CallToolResult } | { kind: 'rejected'; message: string }
 
 const LONG_ENOUGH_TO_START_A_REAL_BROWSER_MS = 60_000
+const NEEDED_TO_SHOW_A_WINDOW = ['DISPLAY', 'XAUTHORITY', 'WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR']
+
+function displayEnvironment(): Record<string, string> {
+  const held = NEEDED_TO_SHOW_A_WINDOW.flatMap(name => {
+    const value = process.env[name]
+    return value === undefined ? [] : [[name, value]]
+  })
+  return Object.fromEntries(held) as Record<string, string>
+}
 
 setDefaultTimeout(LONG_ENOUGH_TO_START_A_REAL_BROWSER_MS)
 
@@ -95,7 +104,7 @@ export class AmazonWorld extends World {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: this.serverArguments,
-      env: { ...getDefaultEnvironment(), ...(await this.serverEnvironment()) },
+      env: { ...getDefaultEnvironment(), ...displayEnvironment(), ...(await this.serverEnvironment()) },
       stderr: 'pipe',
     })
     this.collectLog(transport.stderr as Readable)
