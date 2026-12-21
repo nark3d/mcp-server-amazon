@@ -7,7 +7,7 @@ import { whereGiftOptionsShow } from './where-gift-options-show.js'
 
 const description =
   'Read the gift options for each item in the basket: whether it is a gift, its message and its wrap. ' +
-  'Amazon keeps these in one checkout, and the reply gives the link the account holder pays from. ' +
+  'Amazon keeps these in one checkout, which the open-checkout-window tool opens for the account holder to pay from. ' +
   'This opens the gift options step of checkout to read it and goes no further.'
 
 export function registerGetGiftOptions(server: McpServer, guard: Guard): void {

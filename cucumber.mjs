@@ -8,6 +8,7 @@ const implementedFeatures = [
   'features/checkout-stop.feature',
   'features/gifts.feature',
   'features/gift-options.feature',
+  'features/checkout-window.feature',
 ]
 
 const oneFeature = process.env.FEATURE

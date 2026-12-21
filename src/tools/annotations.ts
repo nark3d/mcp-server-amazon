@@ -16,6 +16,13 @@ export const REMOVES_FROM_THE_BASKET: ToolAnnotations = {
   openWorldHint: true,
 }
 
+export const SHOWS_A_WINDOW: ToolAnnotations = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+}
+
 export const CHANGES_THE_BASKET: ToolAnnotations = {
   readOnlyHint: false,
   destructiveHint: false,

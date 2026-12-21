@@ -8,6 +8,7 @@ import { registerGetOrdersHistory } from './get-orders-history-tool.js'
 import { registerGetProductDetails } from './get-product-details-tool.js'
 import { guardFor, type Guard } from './guard.js'
 import { registerMarkAsGift } from './mark-as-gift-tool.js'
+import { registerOpenCheckoutWindow } from './open-checkout-window-tool.js'
 import { registerRemoveFromCart } from './remove-from-cart-tool.js'
 import { registerSearchProducts } from './search-products-tool.js'
 import { registerSetGiftOptions } from './set-gift-options-tool.js'
@@ -25,6 +26,7 @@ const REGISTRARS: Readonly<Record<ToolName, Registrar>> = {
   'mark-as-gift': registerMarkAsGift,
   'set-gift-options': registerSetGiftOptions,
   'get-gift-options': registerGetGiftOptions,
+  'open-checkout-window': registerOpenCheckoutWindow,
   'get-orders-history': registerGetOrdersHistory,
 }
 

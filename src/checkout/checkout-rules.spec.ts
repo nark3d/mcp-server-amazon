@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isSavingGiftOptions } from './checkout-rules.js'
+import { isSavingGiftOptions, isStillWith } from './checkout-rules.js'
 import { checkoutEntryUrl, giftOptionsUrl, isGiftOptionsPage, mayPass, purchaseIn, whereItStopped } from './checkout-rules.js'
 
 const SITE = 'https://www.amazon.co.uk'
@@ -98,4 +98,18 @@ describe('isSavingGiftOptions', () => {
       expect(isSavingGiftOptions(url)).toBe(false)
     },
   )
+})
+
+describe('isStillWith', () => {
+  it('is true on a page of that checkout', () => {
+    expect(isStillWith(`${SITE}/checkout/p/${PURCHASE}/gift?pipelineType=Chewbacca`, PURCHASE)).toBe(true)
+  })
+
+  it('is true on the sign-in page, where the account holder types the password to get back in', () => {
+    expect(isStillWith(`${SITE}/ap/signin?openid.pape.max_auth_age=900`, PURCHASE)).toBe(true)
+  })
+
+  it.each([`${SITE}/gp/cart/view.html`, `${SITE}/checkout/p/p-000-0000000-0000002/gift`])('is false for %s', url => {
+    expect(isStillWith(url, PURCHASE)).toBe(false)
+  })
 })

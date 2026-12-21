@@ -43,6 +43,9 @@ user to do something.
 
 ### Added
 
+- `open-checkout-window` opens a window of the server's own browser at the checkout that holds the gift options. The account holder pays there. The server types and clicks nothing in it, and the other tools fail with `checkout-window-open` until it is closed. It is there when `basket.allowGiftOptions` is on.
+  Why: Amazon keeps a gift message only in the checkout it was saved in, and a link to that checkout opened in another browser went to the basket. Without a window on the server's browser the saved message could not reach an order.
+  See [decision record 9](docs/adr/0009-the-account-holder-pays-in-a-window-of-the-servers-browser.md).
 - `set-gift-options` sets the gift message and gift wrap for one basket item, saves them and stops. `get-gift-options` reads back what Amazon holds for every item. Both are there only when `basket.allowGiftOptions` is `true`.
   Why: Amazon only offers a gift message and wrap inside checkout, so a basket of presents could not be finished without them.
   See [decision record 6](docs/adr/0006-the-server-may-set-gift-options-and-never-pays.md).
@@ -145,6 +148,8 @@ user to do something.
 
 ### Fixed
 
+- Closing the browser waits until its process has gone.
+  Why: the checkout window starts a visible browser on the profile straight after the headless one closes. On Linux the new browser found the old one still leaving, handed over to it and exited, so the tool failed.
 - `set-gift-options` waits for Amazon's answer to the save itself before it reads the page back.
   Why: it took the first reply of any kind for the save. Amazon's pages send tracking pings all the time, so the tool moved on and cut the real save off.
 - `set-gift-options` stops with `gift-message-refused` when Amazon's page shows a warning under the message.

@@ -45,8 +45,9 @@ tools may open the gift options step of checkout, and the payment and order page
 [Decision record 6](docs/adr/0006-the-server-may-set-gift-options-and-never-pays.md) says how.
 
 Amazon keeps a gift message only in the checkout it was saved in. The server keeps to one checkout and gives its
-link in every gift reply. The account holder pays from that link. A checkout started from the basket does not have
-the messages. Amazon lets this browser into checkout only when the password was typed in the last 15 minutes, so
+link in every gift reply. Another browser cannot open that checkout, so `open-checkout-window` opens it in a window
+of the server's own browser and the account holder pays there. The server types and clicks nothing in that window.
+A checkout started from the basket does not have the messages. Amazon lets this browser into checkout only when the password was typed in the last 15 minutes, so
 the login command is run shortly before the gift tools are used.
 [Decision record 8](docs/adr/0008-gift-options-live-in-one-checkout.md) says why.
 
@@ -89,7 +90,7 @@ are refused. Everything else has a safe default:
 | --- | --- |
 | `ordering.enabled` | Nothing yet. There is no purchase tool. [Decision record 1](docs/adr/0001-ordering-is-a-switch-and-no-checkout-is-built.md) says why |
 | `basket.allowClear` | Adds the `clear-cart` tool |
-| `basket.allowGiftOptions` | Adds the `mark-as-gift`, `set-gift-options` and `get-gift-options` tools |
+| `basket.allowGiftOptions` | Adds the `mark-as-gift`, `set-gift-options`, `get-gift-options` and `open-checkout-window` tools |
 | `orders.enabled` | Set to `false` to take `get-orders-history` away |
 | `orders.includeDeliveryAddress` | Adds the delivery name and address to each order |
 | `pacing.minGapSeconds` | Seconds between pages, from 1 to 60 |
@@ -144,8 +145,9 @@ Restart the assistant afterwards. Any other MCP client that can start a stdio se
 | `remove-from-cart` | Removes one ASIN and leaves the rest alone |
 | `clear-cart` | Empties the basket. Only there when `basket.allowClear` is `true` |
 | `mark-as-gift` | Ticks or unticks "This will be a gift" for one ASIN. Only there when `basket.allowGiftOptions` is `true` |
-| `set-gift-options` | Sets the gift message and gift wrap for one ASIN, saves and stops. The reply gives the checkout link to pay from. Same switch |
+| `set-gift-options` | Sets the gift message and gift wrap for one ASIN, saves and stops. Same switch |
 | `get-gift-options` | Reads the gift flag, message and wrap for each basket item, with the checkout link that holds them. Same switch |
+| `open-checkout-window` | Opens a visible window at the checkout that holds the gift options, for the account holder to pay from. Same switch |
 | `get-orders-history` | Recent orders |
 
 A failed call is an MCP error that starts with a code, such as `[signed-out]`, `[robot-check]`,

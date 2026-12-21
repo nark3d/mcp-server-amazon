@@ -27,6 +27,11 @@ describe('enabledToolNames', () => {
     expect(enabledToolNames(configWith({ basket: { allowClear: true } }))).toContain('clear-cart')
   })
 
+  it('adds the gift tools and the checkout window when the config allows gift options', () => {
+    const names = enabledToolNames(configWith({ basket: { allowGiftOptions: true } }))
+    expect(names).toEqual(expect.arrayContaining(['mark-as-gift', 'set-gift-options', 'get-gift-options', 'open-checkout-window']))
+  })
+
   it('drops the order history when the config turns it off', () => {
     expect(enabledToolNames(configWith({ orders: { enabled: false } }))).not.toContain('get-orders-history')
   })

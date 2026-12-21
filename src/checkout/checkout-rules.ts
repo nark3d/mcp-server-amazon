@@ -5,6 +5,7 @@ export const CHECKOUT_AREA = ['*/gp/buy/*', '*/checkout/*'] as const
 const PURCHASE = /^\/checkout\/p\/(p-[\d-]+)\//
 const GIFT_OPTIONS_PAGE = /^\/checkout\/p\/p-[\d-]+\/gift$/
 const SAVING_GIFT_OPTIONS = /^\/checkout\/p\/p-[\d-]+\/gift-options$/
+const SIGN_IN_AREA = '/ap/'
 const WAY_IN_FROM_THE_BASKET = /^\/checkout\/entry\/cart$/
 
 const OPEN_TO: Readonly<Record<CheckoutAccess, readonly RegExp[]>> = {
@@ -27,6 +28,10 @@ export function isGiftOptionsPage(url: string): boolean {
 
 export function purchaseIn(url: string): string | undefined {
   return PURCHASE.exec(pathOf(url))?.[1]
+}
+
+export function isStillWith(url: string, purchase: string): boolean {
+  return purchaseIn(url) === purchase || pathOf(url).startsWith(SIGN_IN_AREA)
 }
 
 export function giftOptionsUrl(origin: string, purchase: string): string {

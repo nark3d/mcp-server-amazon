@@ -24,6 +24,10 @@ export class AmazonBrowser {
     return this.use(tab => tab.read(url, readySelector))
   }
 
+  show(url: string): Promise<string> {
+    return this.session.show(url)
+  }
+
   close(): Promise<void> {
     return this.session.close()
   }
