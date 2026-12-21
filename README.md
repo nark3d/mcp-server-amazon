@@ -423,4 +423,7 @@ behaviour starts with a failing scenario or spec. [CLAUDE.md](CLAUDE.md) has the
 The idea and the first working version are [rigwild](https://github.com/rigwild)'s, in
 [rigwild/mcp-server-amazon](https://github.com/rigwild/mcp-server-amazon).
 
+The way the fork was rebuilt is [prickles.org](https://prickles.org)'s: a specification first, tests before
+code and a linter whose every rule is an error.
+
 [MIT](LICENSE), as the original. This project is not affiliated with Amazon.
