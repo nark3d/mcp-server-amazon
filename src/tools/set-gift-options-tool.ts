@@ -14,7 +14,7 @@ import { whereGiftOptionsShow } from './where-gift-options-show.js'
 const description =
   'Set the gift message and gift wrap for one item in the Amazon basket, save them and stop. ' +
   'The item is marked as a gift if it is not already. The message is saved exactly as given. ' +
-  'Amazon keeps it only in the checkout it was saved in, so the reply gives the link the account holder pays from: pass it on. ' +
+  'Amazon keeps it only in the checkout it was saved in, and the open-checkout-window tool opens that checkout for the account holder to pay from. ' +
   'Finish the basket first and set gift options last. ' +
   'This goes one step into checkout and never pays. Always ask the user to confirm before running this tool.'
 

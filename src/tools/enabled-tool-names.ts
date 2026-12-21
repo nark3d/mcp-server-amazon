@@ -19,6 +19,7 @@ const TOOL_SWITCHES = [
   ['mark-as-gift', whenGiftOptionsAreAllowed],
   ['set-gift-options', whenGiftOptionsAreAllowed],
   ['get-gift-options', whenGiftOptionsAreAllowed],
+  ['open-checkout-window', whenGiftOptionsAreAllowed],
   ['get-orders-history', whenOrdersAreOn],
 ] as const satisfies readonly (readonly [string, Switch])[]
 
