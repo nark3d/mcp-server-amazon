@@ -32,6 +32,12 @@ describe('enabledToolNames', () => {
     expect(names).toEqual(expect.arrayContaining(['mark-as-gift', 'set-gift-options', 'get-gift-options', 'open-checkout-window']))
   })
 
+  it('adds the delivery address tools when the config allows them', () => {
+    const names = enabledToolNames(configWith({ basket: { allowDeliveryAddresses: true } }))
+    expect(names).toEqual(expect.arrayContaining(['get-delivery-addresses', 'set-delivery-address']))
+    expect(names).not.toContain('set-gift-options')
+  })
+
   it('drops the order history when the config turns it off', () => {
     expect(enabledToolNames(configWith({ orders: { enabled: false } }))).not.toContain('get-orders-history')
   })

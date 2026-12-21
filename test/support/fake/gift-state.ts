@@ -5,12 +5,13 @@ export interface Purchase {
   readonly lines: readonly BasketLine[]
   readonly messages: Map<string, string>
   readonly wraps: Set<string>
+  readonly deliveries: Map<string, string>
   hasLapsed: boolean
 }
 
 export function newPurchase(count: number, lines: readonly BasketLine[]): Purchase {
   const id = `p-000-0000000-${String(count).padStart(7, '0')}`
-  return { id, lines: [...lines], messages: new Map(), wraps: new Set(), hasLapsed: false }
+  return { id, lines: [...lines], messages: new Map(), wraps: new Set(), deliveries: new Map(), hasLapsed: false }
 }
 
 function setMembership(set: Set<string>, asin: string, isIn: boolean): void {

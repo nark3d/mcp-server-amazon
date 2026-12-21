@@ -1,5 +1,6 @@
 import type { ServerResponse } from 'node:http'
 import { giftOptionsPage, orderReviewPage } from './checkout-page.js'
+import { deliveryAddressesPage } from './delivery-page.js'
 import { keepGiftOptions, type Purchase } from './gift-state.js'
 import { done, parameter, send, type Handler, type Routes, type Visit } from './http.js'
 import type { CheckoutLanding, SavedGiftOptions, Shop } from './shop.js'
@@ -54,11 +55,27 @@ function showGiftOptions(shop: Shop): InPurchase {
   }
 }
 
+function saveDeliveryAddress(shop: Shop): InPurchase {
+  return (purchase, visit) => {
+    const address = shop.addressBook.at(Number(parameter(visit.url, 'destination')))
+    if (shop.keepsDeliveryAddresses && address !== undefined) purchase.deliveries.set(parameter(visit.url, 'asin'), address)
+    done(visit)
+  }
+}
+
+function showDeliveryAddresses(shop: Shop): InPurchase {
+  return (purchase, visit) => {
+    send(deliveryAddressesPage(shop, purchase))(visit)
+  }
+}
+
 export function checkoutRoutes(shop: Shop, onlyAccount: (handler: Handler) => Handler): Routes {
   return {
     '/checkout/entry/cart': onlyAccount(enterCheckout(shop)),
     '/checkout/p/gift': onlyAccount(inPurchase(shop, showGiftOptions(shop))),
     '/checkout/p/gift-options': onlyAccount(inPurchase(shop, saveGiftOptions(shop))),
+    '/checkout/p/itemselect': onlyAccount(inPurchase(shop, showDeliveryAddresses(shop))),
+    '/checkout/p/set/ship-to-multi': onlyAccount(inPurchase(shop, saveDeliveryAddress(shop))),
     '/checkout/p/spc': send(orderReviewPage),
     '/fake-tracking-ping': done,
   }

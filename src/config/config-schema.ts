@@ -9,7 +9,7 @@ export const configSchema = z
   .object({
     domain: z.string().regex(AMAZON_DOMAIN, 'must be an Amazon marketplace such as amazon.co.uk'),
     ordering: z.object({ enabled: off }).strict().default({}),
-    basket: z.object({ allowClear: off, allowGiftOptions: off }).strict().default({}),
+    basket: z.object({ allowClear: off, allowGiftOptions: off, allowDeliveryAddresses: off }).strict().default({}),
     orders: z.object({ enabled: on, includeDeliveryAddress: off }).strict().default({}),
     pacing: z
       .object({

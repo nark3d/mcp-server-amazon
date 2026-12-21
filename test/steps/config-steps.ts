@@ -37,6 +37,10 @@ Given('a config file with {string} set to {word}', function (this: AmazonWorld, 
   this.writeConfig({ ...DOMAIN, ...nested(setting, value === 'true') })
 })
 
+Given('a config file that allows gift options and delivery addresses', function (this: AmazonWorld) {
+  this.writeConfig({ ...DOMAIN, basket: { allowGiftOptions: true, allowDeliveryAddresses: true } })
+})
+
 Given('there is no config file', function () {
   
 })
