@@ -91,3 +91,39 @@ describe('BrowserSession.show', () => {
     await session.withPage(nothing)
   })
 })
+
+describe('BrowserSession.inWindow', () => {
+  it('closes the headless browser and hands over a visible one on the same profile', async () => {
+    const { session, started, modes } = sessionWith()
+    await session.withPage(nothing)
+    const handed = await session.inWindow(browser => Promise.resolve(browser))
+    expect(modes).toEqual(['headless', 'visible'])
+    expect(handed).toBe(started[1])
+  })
+
+  it('closes its window when the look is over', async () => {
+    const { session, started } = sessionWith()
+    await session.inWindow(nothing)
+    expect(started[0]?.isOpen).toBe(false)
+  })
+
+  it('closes its window when the look fails', async () => {
+    const { session, started } = sessionWith()
+    await expect(session.inWindow(() => Promise.reject(new Error('no page')))).rejects.toThrow('no page')
+    expect(started[0]?.isOpen).toBe(false)
+  })
+
+  it('gives the tools a headless browser again afterwards', async () => {
+    const { session, modes } = sessionWith()
+    await session.inWindow(nothing)
+    await session.withPage(nothing)
+    expect(modes).toEqual(['visible', 'headless'])
+  })
+
+  it("leaves the account holder's checkout window alone", async () => {
+    const { session, started } = sessionWith()
+    await session.show(CHECKOUT)
+    await expect(session.inWindow(nothing)).rejects.toMatchObject({ code: 'checkout-window-open' })
+    expect(started.map(browser => browser.isOpen)).toEqual([true])
+  })
+})

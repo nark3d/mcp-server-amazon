@@ -28,7 +28,22 @@ Feature: The Amazon session lives in a browser profile the user signs in to
     When a client calls "get-cart-content"
     Then the call fails with error code "signed-out"
     And the message tells the user to run the login command
+    And the message says the server could not get the account shown in a window of its own
     And the server types nothing into the sign-in page
+
+  Scenario: A session Amazon wants shown in a window again is renewed without the account holder
+    Given the profile is signed in
+    And Amazon asks a browser with no window to sign in until a window has shown the account
+    When a client calls "get-cart-content"
+    Then the basket is returned after the server looked in a window of its own
+    And the server types nothing into the sign-in page
+
+  Scenario: A page refused after a window showed the account is not blamed on the session
+    Given the profile is signed in
+    And Amazon asks a browser with no window to sign in whatever a window has shown
+    When a client calls "get-cart-content"
+    Then the call fails with error code "signed-out"
+    And the message says the login command is not needed
 
   Scenario: The profile is free for the login window as soon as the session has expired
     Given the profile's session has expired

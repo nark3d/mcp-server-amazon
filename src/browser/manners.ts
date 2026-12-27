@@ -1,3 +1,4 @@
+import type { Patience } from '../cli/wait-for-sign-in.js'
 import type { Config } from '../config/config-schema.js'
 import type { PacingLimits } from '../pacing/page-budget.js'
 
@@ -12,6 +13,10 @@ function pointsAtStandIn(environment: Environment): boolean {
 export function pacingLimits(pacing: Config['pacing'], environment: Environment): PacingLimits {
   if (pointsAtStandIn(environment)) return UNPACED
   return { minGapMs: pacing.minGapSeconds * 1000, maxPagesPerHour: pacing.maxPagesPerHour }
+}
+
+export function renewalPatience(environment: Environment): Patience {
+  return pointsAtStandIn(environment) ? { timeoutMs: 2000, pollMs: 100 } : { timeoutMs: 20_000, pollMs: 500 }
 }
 
 export function retryPauses(environment: Environment): readonly number[] {

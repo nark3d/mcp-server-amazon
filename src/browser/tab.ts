@@ -4,7 +4,7 @@ import type { Pacer } from '../pacing/pacer.js'
 import { pageKind } from '../pages/page-kind.js'
 import { openPage } from './open-page.js'
 import { retrying } from './retrying.js'
-import { refuseUnusable } from './visit.js'
+import { isSignedOut, refuseUnusable } from './visit.js'
 
 const SETTLE_MS = 10_000
 
@@ -24,7 +24,12 @@ export class Tab {
     return retrying(async () => {
       await this.manners.pacer.takeTurn()
       await openPage(this.page, url)
-    }, this.manners.retryPauses)
+    }, this.manners.retryPauses).catch((error: unknown) => this.keepARefusedPage(error))
+  }
+
+  private async keepARefusedPage(error: unknown): Promise<never> {
+    if (isSignedOut(error)) this.manners.keepPage(this.page.url(), await this.page.content().catch(() => ''))
+    throw error
   }
 
   async follow(url: string): Promise<void> {

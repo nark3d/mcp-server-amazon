@@ -151,6 +151,11 @@ user to do something.
 
 ### Fixed
 
+- When Amazon asks the headless browser to sign in, the server first looks in a visible window of its own on the same profile, typing nothing, and does the work again if the window shows the account. Only when the window is asked to sign in too does the `signed-out` reply send the account holder to the login command, and the reply says which of the two happened.
+  Why: Amazon let a remembered session browse and fill the basket and asked for the sign-in again before the order history. A window on the profile was let through without anybody typing, so the account holder was sent to their desk to renew a session that was good.
+  See [decision record 11](docs/adr/0011-the-server-looks-in-a-window-before-it-says-signed-out.md).
+- With `diagnostics.savePages` on, a page that asks for a sign-in is saved under the address it ended on.
+  Why: the page behind a `signed-out` reply was never kept, so nothing showed what Amazon had asked for.
 - Closing the browser waits until its process has gone.
   Why: the checkout window starts a visible browser on the profile straight after the headless one closes, and two browsers cannot share a profile.
 - `set-gift-options` waits for Amazon's answer to the save itself before it reads the page back.
