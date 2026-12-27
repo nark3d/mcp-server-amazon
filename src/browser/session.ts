@@ -9,6 +9,7 @@ import { showPage } from './show-page.js'
 import { identify } from './user-agent.js'
 
 const PAGE_TIMEOUT_MS = 30_000
+const TIME_TO_SAVE_THE_SESSION_MS = 10_000
 const WINDOW_IS_OPEN =
   'The checkout window is open, and the tools wait while the account holder uses it. Closing the window frees them.'
 
@@ -55,6 +56,15 @@ export class BrowserSession {
       this.browser = browser
       this.isShowing = true
       return showPage(browser, url).catch((error: unknown) => this.closeAfter(error))
+    })
+  }
+
+  inWindow<T>(look: (browser: Browser) => Promise<T>): Promise<T> {
+    return this.queue.run(async () => {
+      if (this.isShowing) throw new ToolError('checkout-window-open', WINDOW_IS_OPEN)
+      await this.close()
+      const browser = await this.start('visible')
+      return look(browser).finally(() => closeFirmly(browser, TIME_TO_SAVE_THE_SESSION_MS))
     })
   }
 

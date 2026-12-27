@@ -266,9 +266,12 @@ The session is kept in a browser profile at `~/.mcp-server-amazon/profile`. On W
 encrypted for the user account. On macOS and Linux the folder permissions are the protection.
 
 Nothing holds the session. Each server takes the profile for a call, gives it up ten seconds later and waits in
-line when another has it, so several assistant sessions can use the tools at once. When Amazon ends the session
-the tools fail with `signed-out` and say to run the login command again. That is the only time it is needed for
-ordinary shopping.
+line when another has it, so several assistant sessions can use the tools at once.
+
+Amazon asks for the sign-in again before some pages, the order history and checkout among them, while the session
+is still good. The server then opens a window of its own on the profile for a few seconds, types nothing, and
+carries on if the window shows the account. Only when that window is asked to sign in too do the tools fail with
+`signed-out` and say to run the login command again. That is the only time it is needed for ordinary shopping.
 
 ## Sending presents
 
@@ -318,7 +321,7 @@ A failed call is an MCP error that starts with a code in square brackets.
 | Code | What it means | What to do |
 | --- | --- | --- |
 | `not-configured` | There is no config file, or it has a mistake | Create or correct it. The message says where and what |
-| `signed-out` | Amazon has ended the session, or wants the password before checkout | Run `pnpm run login` |
+| `signed-out` | Amazon asked for a sign-in, and asked again in a window the server opened by itself | Run `pnpm run login`, unless the message says the session is good. Then try again in a few minutes |
 | `robot-check` | Amazon showed a robot check | Open Amazon in the login window and complete it by hand |
 | `profile-in-use` | Something has held the browser profile for too long | Close the checkout window or the other program and try again |
 | `rate-limited` | The hourly cap is reached, or Amazon asked for a pause | Wait. The message says for how long |
@@ -399,6 +402,7 @@ every rule is an error and CI fails on it.
 | [8](docs/adr/0008-gift-options-live-in-one-checkout.md) | Gift options live in one checkout |
 | [9](docs/adr/0009-the-account-holder-pays-in-a-window-of-the-servers-browser.md) | The account holder pays in a window of the server's browser |
 | [10](docs/adr/0010-the-server-may-choose-a-saved-delivery-address.md) | The server may choose a saved delivery address |
+| [11](docs/adr/0011-the-server-looks-in-a-window-before-it-says-signed-out.md) | The server looks in a window of its own before it says signed-out |
 
 ## Develop
 

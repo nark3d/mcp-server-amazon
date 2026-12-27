@@ -14,6 +14,10 @@ const REFUSALS: Partial<Record<PageKind, ToolError>> = {
   'robot-check': new ToolError('robot-check', ROBOT_CHECK),
 }
 
+export function isSignedOut(error: unknown): boolean {
+  return error instanceof ToolError && error.code === 'signed-out'
+}
+
 export function refuseUnusable(kind: PageKind): void {
   const refusal = REFUSALS[kind]
   if (refusal !== undefined) throw refusal

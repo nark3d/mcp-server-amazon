@@ -4,10 +4,16 @@ import { send, type Handler, type Routes } from './http.js'
 
 const SESSION_COOKIE = 'fake-session=1'
 
+function hasAWindow(request: IncomingMessage): boolean {
+  return !String(request.headers['user-agent']).includes('Headless')
+}
+
 export class Account {
   userIsReady = false
   sessionsAreValid = true
   cookieLifetime: 'persistent' | 'session' = 'persistent'
+  windowless: 'welcome' | 'after-a-window' | 'never' = 'welcome'
+  private wasSeenInAWindow = false
 
   readonly routes: Routes = {
     '/ap/signin': send(signInPage),
@@ -19,9 +25,18 @@ export class Account {
 
   only(signedIn: Handler): Handler {
     return visit => {
-      if (this.hasSession(visit.request)) signedIn(visit)
+      if (this.hasSession(visit.request) && this.isShownTo(visit.request)) signedIn(visit)
       else visit.response.writeHead(302, { location: '/ap/signin' }).end()
     }
+  }
+
+  private isShownTo(request: IncomingMessage): boolean {
+    this.wasSeenInAWindow ||= hasAWindow(request)
+    return hasAWindow(request) || this.letsWindowlessIn()
+  }
+
+  private letsWindowlessIn(): boolean {
+    return this.windowless === 'welcome' || (this.windowless === 'after-a-window' && this.wasSeenInAWindow)
   }
 
   private sessionCookie(): string {

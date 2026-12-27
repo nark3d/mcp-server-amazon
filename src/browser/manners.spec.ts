@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pacingLimits, retryPauses } from './manners.js'
+import { pacingLimits, renewalPatience, retryPauses } from './manners.js'
 
 const pacing = { minGapSeconds: 3, maxPagesPerHour: 60 }
 
@@ -21,5 +21,15 @@ describe('retryPauses', () => {
 
   it('keeps the pauses short against the stand-in', () => {
     expect(retryPauses({ MCP_AMAZON_TEST_ORIGIN: 'http://127.0.0.1:1' })).toEqual([200, 200])
+  })
+})
+
+describe('renewalPatience', () => {
+  it('gives its own window twenty seconds to show the account on Amazon', () => {
+    expect(renewalPatience({})).toEqual({ timeoutMs: 20_000, pollMs: 500 })
+  })
+
+  it('keeps the look short against the stand-in', () => {
+    expect(renewalPatience({ MCP_AMAZON_TEST_ORIGIN: 'http://127.0.0.1:1' })).toEqual({ timeoutMs: 2000, pollMs: 100 })
   })
 })

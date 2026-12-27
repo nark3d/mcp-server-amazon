@@ -127,9 +127,9 @@ Then('the second call starts only after the first has finished', function (this:
 })
 
 Then('no browser process is running', async function (this: AmazonWorld) {
-  const browser = startedBrowsers(this.serverLog).at(0)
-  assert.ok(browser !== undefined, 'no browser was ever started')
-  assert.ok(await eventually(() => !isRunning(browser.pid)), 'the browser process is still running')
+  const browsers = startedBrowsers(this.serverLog)
+  assert.ok(browsers.length > 0, 'no browser was ever started')
+  assert.ok(await eventually(() => !browsers.some(({ pid }) => isRunning(pid))), 'a browser process is still running')
 })
 
 Then('the next call starts one again', async function (this: AmazonWorld) {
