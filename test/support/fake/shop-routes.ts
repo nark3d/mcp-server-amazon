@@ -3,7 +3,7 @@ import { checkoutRoutes } from './checkout-routes.js'
 import type { Faults } from './faults.js'
 import { done, parameter, send, sendJson, type Handler, type Routes } from './http.js'
 import { noSuchProductPage, productPage } from './product-page.js'
-import { COVER_ASIN, type Shop } from './shop.js'
+import { COVER_ASIN, KINDS_WITH_COVER, type AddOutcome, type Shop } from './shop.js'
 
 const ASIN_IN_PATH = /^\/dp\/([^/]+)/
 
@@ -19,14 +19,29 @@ function product(shop: Shop): Handler {
   }
 }
 
+function waitsForTheCoverAnswer(shop: Shop, asin: string): boolean {
+  return shop.productFor(asin).kind === 'hidden-protection-plans'
+}
+
+function reallyAdds(shop: Shop, asin: string, outcome: AddOutcome): boolean {
+  return outcome !== 'confirms-without-adding' && !waitsForTheCoverAnswer(shop, asin)
+}
+
+function declineCover(shop: Shop): (asin: string) => void {
+  return asin => {
+    shop.coverDeclines += 1
+    if (waitsForTheCoverAnswer(shop, asin)) shop.put(asin, 1)
+  }
+}
+
 function addToBasket(shop: Shop): Handler {
   return ({ url, response }) => {
     const asin = parameter(url, 'asin')
     const outcome = shop.addOutcomeFor(asin)
     shop.addClicks += 1
-    if (outcome !== 'confirms-without-adding') shop.put(asin, Number(parameter(url, 'quantity')), parameter(url, 'subscription') === 'true')
+    if (reallyAdds(shop, asin, outcome)) shop.put(asin, Number(parameter(url, 'quantity')), parameter(url, 'subscription') === 'true')
     if (outcome === 'adds-but-never-answers') return
-    sendJson(response, { isConfirmed: true, offersCover: shop.productFor(asin).kind === 'protection-plan' })
+    sendJson(response, { isConfirmed: true, offersCover: KINDS_WITH_COVER.includes(shop.productFor(asin).kind) })
   }
 }
 
@@ -51,7 +66,7 @@ function clickRoutes(shop: Shop): Routes {
       shop.remove(asin)
     }),
     '/fake-gift': giftTick(shop),
-    '/fake-decline-cover': afterwards(() => (shop.coverDeclines += 1)),
+    '/fake-decline-cover': afterwards(declineCover(shop)),
     '/fake-add-cover': afterwards(() => {
       shop.put(COVER_ASIN, 1)
     }),

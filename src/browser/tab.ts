@@ -4,6 +4,7 @@ import type { Pacer } from '../pacing/pacer.js'
 import { pageKind } from '../pages/page-kind.js'
 import { openPage } from './open-page.js'
 import { retrying } from './retrying.js'
+import { waitUntilShown } from './shown.js'
 import { isSignedOut, refuseUnusable } from './visit.js'
 
 const SETTLE_MS = 10_000
@@ -28,7 +29,7 @@ export class Tab {
   }
 
   private async keepARefusedPage(error: unknown): Promise<never> {
-    if (isSignedOut(error)) this.manners.keepPage(this.page.url(), await this.page.content().catch(() => ''))
+    if (isSignedOut(error)) await this.keep()
     throw error
   }
 
@@ -40,6 +41,14 @@ export class Tab {
 
   async settle(selector: string): Promise<void> {
     await this.page.waitForSelector(selector, { timeout: SETTLE_MS }).catch(() => undefined)
+  }
+
+  settleShown(selector: string): Promise<void> {
+    return waitUntilShown(this.page, selector, SETTLE_MS)
+  }
+
+  async keep(): Promise<void> {
+    this.manners.keepPage(this.page.url(), await this.page.content().catch(() => ''))
   }
 
   async read(url: string, readySelector: string): Promise<string> {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { Given, type DataTable } from '@cucumber/cucumber'
-import { line, UNREADABLE_PRICE, type BasketLine, type ProductKind, type Shop } from '../support/fake/shop.js'
+import { KINDS_WITH_COVER, line, UNREADABLE_PRICE, type BasketLine, type ProductKind, type Shop } from '../support/fake/shop.js'
 import type { AmazonWorld } from '../support/world.js'
 
 type Row = Record<'asin' | 'title' | 'price' | 'quantity', string>
@@ -57,7 +57,7 @@ Given('the basket holds only {string}', function (this: AmazonWorld, asin: strin
     shop => (shop.basket = [line(asin)]),
     shop => {
       assert.deepEqual(asins(shop), [asin])
-      assert.equal(shop.coverDeclines, shop.productFor(asin).kind === 'protection-plan' ? 1 : 0)
+      assert.equal(shop.coverDeclines, KINDS_WITH_COVER.includes(shop.productFor(asin).kind) ? 1 : 0)
     },
   )
 })
@@ -76,4 +76,8 @@ Given('Amazon allows at most {int} of {string} per order', function (this: Amazo
 
 Given('product {string} offers subscribe and save', stocked('subscribe-and-save'))
 Given('product {string} offers a protection plan after adding', stocked('protection-plan'))
+Given(
+  'product {string} keeps several hidden protection plan panels and opens one after adding',
+  stocked('hidden-protection-plans'),
+)
 Given('product {string} is currently unavailable', stocked('unavailable'))

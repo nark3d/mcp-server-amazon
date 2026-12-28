@@ -151,6 +151,10 @@ user to do something.
 
 ### Fixed
 
+- `add-to-cart` waits for the cover panel to open and presses the decline button that is showing. It knows Amazon's two newer decline buttons as well as the old one.
+  Why: a product page now holds four decline buttons, hidden until the panel opens. The server pressed the first one before the panel opened, the press did nothing, the question stayed unanswered and Amazon never added the item.
+- With `diagnostics.savePages` on, the page an add ends on is saved.
+  Why: the product page was only kept by `get-product-details`, so nothing showed what Amazon had answered when an add failed.
 - When Amazon asks the headless browser to sign in, the server first looks in a visible window of its own on the same profile, typing nothing, and does the work again if the window shows the account. Only when the window is asked to sign in too does the `signed-out` reply send the account holder to the login command, and the reply says which of the two happened.
   Why: Amazon let a remembered session browse and fill the basket and asked for the sign-in again before the order history. A window on the profile was let through without anybody typing, so the account holder was sent to their desk to renew a session that was good.
   See [decision record 11](docs/adr/0011-the-server-looks-in-a-window-before-it-says-signed-out.md).

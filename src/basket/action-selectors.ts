@@ -6,7 +6,7 @@ export const ONE_TIME_PURCHASE =
 export const QUANTITY_SELECT = 'select#quantity, select[name="quantity"]'
 export const QUANTITY_OPTIONS = 'select#quantity option, select[name="quantity"] option'
 
-export const NO_COVER = '#attachSiNoCoverage, #attachSiNoCoverage-announce'
+export const NO_COVER = '#attachSiNoCoverage, #attachSiNoCoverage-eu-enhanced, #attachSiNoCoverage-ld'
 
 export const ADDED_MARKERS =
   '#sw-atc-confirmation, #NATC_SMART_WAGON_CONF_MSG_SUCCESS, #huc-v2-order-row-confirm-text, #attach-added-to-cart-message'
