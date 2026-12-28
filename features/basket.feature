@@ -75,6 +75,11 @@ Feature: Fill and read the basket
     When a client calls "add-to-cart" with ASIN "B0TESTAAA6"
     Then the basket holds only "B0TESTAAA6"
 
+  Scenario: Cover offered in a panel that was in the page all along is declined
+    Given product "B0TESTAAA8" keeps several hidden protection plan panels and opens one after adding
+    When a client calls "add-to-cart" with ASIN "B0TESTAAA8"
+    Then the basket holds only "B0TESTAAA8"
+
   Scenario: Product that cannot be added
     Given product "B0TESTAAA2" is currently unavailable
     When a client calls "add-to-cart" with ASIN "B0TESTAAA2"

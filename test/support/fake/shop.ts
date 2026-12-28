@@ -14,6 +14,7 @@ export type ProductKind =
   | 'no-title'
   | 'subscribe-and-save'
   | 'protection-plan'
+  | 'hidden-protection-plans'
   | 'alternative-button'
   | 'unknown-button'
   | 'places-order'
@@ -39,6 +40,7 @@ export interface FakeProduct {
 }
 
 export const COVER_ASIN = 'B0COVER001'
+export const KINDS_WITH_COVER: readonly ProductKind[] = ['protection-plan', 'hidden-protection-plans']
 export const UNREADABLE_PRICE = 'See price in basket'
 
 const NO_LIMIT = 999

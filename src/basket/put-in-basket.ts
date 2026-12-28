@@ -1,4 +1,5 @@
 import type { ElementHandle, Page } from 'puppeteer'
+import { firstShown } from '../browser/shown.js'
 import type { Tab } from '../browser/tab.js'
 import { isQuantity } from '../domain/quantity.js'
 import { OUT_OF_STOCK_MARKER } from '../pages/product-selectors.js'
@@ -13,10 +14,14 @@ import {
 } from './action-selectors.js'
 import { firstMatch } from './first-match.js'
 
-async function clickIfThere(page: Page, selector: string): Promise<boolean> {
+async function clickIfThere(page: Page, selector: string): Promise<void> {
   const handle = await page.$(selector)
   await handle?.click().catch(() => undefined)
-  return handle !== null
+}
+
+function pressed(element: Element): void {
+  const button = element.querySelector('input') ?? element
+  ;(button as HTMLElement).click()
 }
 
 async function whyThereIsNoButton(page: Page): Promise<ToolError> {
@@ -39,8 +44,11 @@ async function chooseQuantity(page: Page, wanted: number): Promise<void> {
 }
 
 async function declineCover(tab: Tab): Promise<void> {
-  await tab.settle(`${NO_COVER}, ${ADDED_MARKERS}`)
-  if (await clickIfThere(tab.page, NO_COVER)) await tab.settle(ADDED_MARKERS)
+  await tab.settleShown(`${NO_COVER}, ${ADDED_MARKERS}`)
+  const decline = await firstShown(tab.page, NO_COVER)
+  if (decline === undefined) return
+  await decline.evaluate(pressed)
+  await tab.settleShown(ADDED_MARKERS)
 }
 
 export async function putInBasket(tab: Tab, quantity: number): Promise<void> {
@@ -49,4 +57,5 @@ export async function putInBasket(tab: Tab, quantity: number): Promise<void> {
   await chooseQuantity(tab.page, quantity)
   await button.click()
   await declineCover(tab)
+  await tab.keep()
 }
